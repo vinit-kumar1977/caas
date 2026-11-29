@@ -15,12 +15,15 @@ export class ProductService {
       return await AppDataSource.transaction(async () => {
         const existingProduct = await this.repo.findProductByCode(productData.code);
         if (existingProduct) throw new AppError("Product code already exists.", 409);
+        const existingProductSubDomain = await this.repo.findProductBySubDomain(productData.subDomain);
+        if (existingProductSubDomain) throw new AppError("Product sub domain already exists.", 409);
         if (productData.status) validateEnum(productData.status, ProductStatus, "status");
 
         const product = this.repo.create(
           {
             code: productData.code.trim(),
             name: productData.name,
+            subDomain: productData.subDomain.trim(),
             description: productData.description ?? null,
             logo: productData.logo,
             status: productData.status,

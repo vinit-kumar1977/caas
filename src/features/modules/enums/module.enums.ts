@@ -11,3 +11,15 @@ export enum FeatureType {
     ACTION = "action",
     UI = "ui",
 }
+
+export enum ModuleFeatureStatus {
+  ACTIVE = "active",
+  INACTIVE = "inactive",
+  ARCHIVED = "archived",
+}
+
+export enum FeatureCatalogStatus {
+  ACTIVE = "active",
+  INACTIVE = "inactive",
+  ARCHIVED = "archived",
+}

@@ -4,17 +4,26 @@ import {
     Index,
     OneToMany,
     Relation,
+    Check,
 } from "typeorm";
 
 import { AuditEntity } from "../../../common/entities/audit.entities.js";
 import { ProductSettings } from "../validations/product.validations.js";
 import { Plan } from "../../plans/entities/plan.entities.js";
 import { ProductModule } from "./product-module.entities.js";
+import { ProductStatus } from "../enums/product-status.enums.js";
+import { enumCheck } from "../../../common/utils/enum-check.utils.js";
 
 @Entity({ name: "products" })
-@Index("uq_products_code", ["code"], { unique: true })
-@Index("idx_products_status", ["status"])
-@Index("idx_products_public_status", ["isPublic", "status"])
+@Index("UQ_PRODUCTS_CODE", ["code"], { unique: true })
+@Index("UQ_PRODUCTS_SUB_DOMAIN", ["subDomain"], { unique: true })
+@Index("IDX_PRODUCTS_STATUS", ["status"])
+@Index("IDX_PRODUCTS_PUBLIC_STATUS", ["isPublic", "status"])
+@Check("CK_PRODUCTS_NAME", `"name" = BTRIM("name") AND LENGTH("name") >= 2`)
+@Check("CK_PRODUCTS_CODE", `"code" ~ '^[a-z][a-z0-9_]{1,49}$'`)
+@Check("CK_PRODUCTS_SUB_DOMAIN", `"sub_domain" ~ '^[a-z0-9]([a-z0-9-]{0,98}[a-z0-9])?$'`)
+@Check("CK_PRODUCTS_STATUS", `"status" IN (${enumCheck(ProductStatus)})`)
+@Check("CK_PRODUCTS_SETTINGS", `JSONB_TYPEOF("settings") = 'object'`)
 
 export class Product extends AuditEntity {
 
@@ -29,6 +38,13 @@ export class Product extends AuditEntity {
         length: 50,
     })
     code: string;
+
+    @Column({
+        name: "sub_domain",
+        type: "varchar",
+        length: 100,
+    })
+    subDomain: string;
 
     @Column({
         type: "text",
@@ -64,7 +80,7 @@ export class Product extends AuditEntity {
     settings: ProductSettings;
 
     @OneToMany(() => ProductModule, (item) => item.module)
-    productModules:Relation<ProductModule[]>;
+    productModules: Relation<ProductModule[]>;
 
     @OneToMany(() => Plan, (item) => item.product)
     plans: Relation<Plan[]>;

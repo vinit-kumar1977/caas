@@ -7,47 +7,22 @@ import {
     OneToMany,
     Relation,
 } from "typeorm";
-
-import { AuditEntity } from "./audit.entities.js";
-import { ModuleFeature } from "../../features/modules/entities/module-feature.entities.js";
+import { AuditEntity } from "../../../common/entities/audit.entities.js";
+import { ModuleFeature } from "./module-feature.entities.js";
+import { enumCheck } from "../../../common/utils/enum-check.utils.js";
+import { ModuleFeatureStatus } from "../enums/module.enums.js";
 
 @Entity("feature_catalogs")
-@Index("UQ_FEATURE_CATALOGS_CODE", ["code"], { unique: true })
 @Index("IDX_FEATURE_CATALOGS_STATUS", ["status"])
 @Index("IDX_FEATURE_CATALOGS_SYSTEM_STATUS", ["isSystem", "status"])
+@Check("CK_FEATURE_CATALOGS_NAME",`"name" = BTRIM("name") AND LENGTH("name") BETWEEN 2 AND 150`,)
+@Check("CK_FEATURE_CATALOGS_DESCRIPTION",`"description" IS NULL OR LENGTH("description") <= 2000`,)
+@Check("CK_FEATURE_CATALOGS_FEATURES_OBJECT",`JSONB_TYPEOF("features") = 'object'`,)
+@Check("CK_FEATURE_CATALOGS_FEATURES_SIZE",`OCTET_LENGTH("features"::TEXT) <= 65536`,)
+@Check("CK_FEATURE_CATALOGS_STATUS",`"status" IN (${enumCheck(ModuleFeatureStatus)})`,)
 
-@Check(
-    "CK_FEATURE_CATALOGS_CODE",
-    `"code" ~ '^[A-Z][A-Z0-9_]{1,99}$'`,
-)
-
-@Check(
-    "CK_FEATURE_CATALOGS_NAME",
-    `"name" = BTRIM("name") AND LENGTH("name") BETWEEN 2 AND 150`,
-)
-
-@Check(
-    "CK_FEATURE_CATALOGS_DESCRIPTION",
-    `"description" IS NULL OR LENGTH("description") <= 2000`,
-)
-
-@Check(
-    "CK_FEATURE_CATALOGS_FEATURES_OBJECT",
-    `JSONB_TYPEOF("features") = 'object'`,
-)
-
-@Check(
-    "CK_FEATURE_CATALOGS_FEATURES_SIZE",
-    `OCTET_LENGTH("features"::TEXT) <= 65536`,
-)
-
-export class FeatureCatalog extends AuditEntity {
-
-    @Column({
-        type: "varchar",
-        length: 100,
-    })
-    code: string;
+export class FeatureCatalog extends AuditEntity
+ {
 
     @Column({
         type: "varchar",

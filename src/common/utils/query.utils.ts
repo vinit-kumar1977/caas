@@ -140,13 +140,13 @@ function normalizeFilterValue(
     }
 }
 
-function applyFilter<T extends ObjectLiteral>(
+async function applyFilter<T extends ObjectLiteral>(
     qb: SelectQueryBuilder<T>,
     alias: string,
     filter: FilterConditionInterface,
     index: number,
     fieldPolicy: QueryFieldPolicy,
-): void {
+): Promise<void> {
     const column = `${alias}.${filter.field}`;
     const parameter = `filter_${index}`;
 
@@ -310,14 +310,14 @@ function applyFilter<T extends ObjectLiteral>(
     }
 }
 
-export function applySearchSortFilters<
+export async function  applySearchSortFilters<
     T extends ObjectLiteral,
 >(
     qb: SelectQueryBuilder<T>,
     alias: string,
     query: FullQueryInterface,
     policy: EntityQueryPolicy,
-): SelectQueryBuilder<T> {
+): Promise<SelectQueryBuilder<T>> {
     const search = normalizeSearch(query.search);
 
     if (search) {

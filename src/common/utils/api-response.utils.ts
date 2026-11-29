@@ -14,9 +14,14 @@ export class ApiResponse {
             success: true,
             code: getHttpStatus(options.statusCode),
             message: options.message || "Success",
-            item: {
-                [options.variable ?? "data"]: options.data ?? null,
-            },
+            // item: {
+            //     [options.variable ?? "data"]: options.data ?? null,
+            // },
+            ...(options.data && {
+                item: {
+                    [options.variable ?? "data"]: options.data,
+                },
+            }),
             meta: {
                 requestId: meta.requestId,
                 timestamp: meta.timestamp,

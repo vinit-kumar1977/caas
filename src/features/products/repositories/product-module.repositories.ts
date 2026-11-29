@@ -31,23 +31,35 @@ export class ProductModuleRepository {
     return this.getRepo().insert(data);
   }
 
-  findModulesByProductId(id: string) {
+  // findModulesByProductId(id: string) {
+  //   return this.getRepo()
+  //     .createQueryBuilder("pm")
+  //     .leftJoin("pm.module", "module")
+  //     .select([
+  //       "module.id",
+  //       "module.name",
+  //       "module.status",
+  //     ])
+  //     .where("pm.product_id = :id", { id })
+  //     .andWhere("module.deletedAt IS NULL")
+  //     .orderBy("pm.sortOrder", "ASC")
+  //     .getMany();
+  // }
+
+  async getProductModulesByProductId(productId: string): Promise<ProductModule[]> {
     return this.getRepo()
       .createQueryBuilder("pm")
-      .leftJoin("pm.module", "module")
-      .select([
-        "module.id",
-        "module.name",
-        "module.status",
-      ])
-      .where("pm.product_id = :id", { id })
-      .andWhere("module.deletedAt IS NULL")
+      .innerJoinAndSelect("pm.product","product","product.deletedAt IS NULL")
+      .innerJoinAndSelect("pm.module","module","module.deletedAt IS NULL AND module.status = :status",{ status: "active" })
+      .select(["pm.id","pm.sortOrder","product.id","product.name","module.id","module.name",])
+      .where("pm.product_id = :productId", { productId })
       .orderBy("pm.sortOrder", "ASC")
+      .addOrderBy("pm.createdAt", "ASC")
       .getMany();
   }
 
-  deleteModulesByProductId(productId:string){
-    return this.getRepo().delete({product_id: productId})
+  deleteModulesByProductId(productId: string) {
+    return this.getRepo().delete({ product_id: productId })
   }
 }
 

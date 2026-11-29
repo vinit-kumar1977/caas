@@ -1,6 +1,7 @@
 import { AppError } from "../../../common/errors/app.errors.js";
 import { handleServiceError } from "../../../common/errors/service-error-handler.errors.js";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
+import { ProductModule } from "../entities/product-module.entities.js";
 import { productModuleRepository, ProductModuleRepository } from "../repositories/product-module.repositories.js";
 import { productRepository, ProductRepository } from "../repositories/product.repositories.js";
 import { ICreateProductModule, IUpdateProductModule } from "../validations/product-module.validations.js";
@@ -38,18 +39,18 @@ export class ProducModuletService {
     }
   }
 
-  async getProductModule(id: string): Promise<any> {
+  async getProductModule(id: string): Promise<ProductModule[]> {
     try {
       const product = await this.productRepo.findProductById(id);
       if (!product) throw new AppError("Product not found.", 409);
-      const productModules = await this.repo.findModulesByProductId(id);
+      const productModules = await this.repo.getProductModulesByProductId(id);
       return productModules;
     } catch (error) {
       throw handleServiceError(error);
     }
   }
 
-  async updateProducyModule(id: string, moduleIds: IUpdateProductModule): Promise<any> {
+  async updateProductModule(id: string, moduleIds: IUpdateProductModule): Promise<any> {
     try {
       return await AppDataSource.transaction(async () => {
         /* validate product */
