@@ -4,6 +4,7 @@ import { FullQueryInterface } from "../../../common/schemas/query.schemas.js";
 import { validateEnum } from "../../../common/utils/enum-validator.utils.js";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
 import { Module } from "../entities/module.entities.js";
+import { ModuleFeature } from "../entities/module-feature.entities.js";
 import { ModuleStatus } from "../enums/module.enums.js";
 import { FeatureCatalogRepository, featureCatalogRepository } from "../repositories/feature-catalog.repositories.js";
 import { moduleRepository, ModuleRepository } from "../repositories/module.repositories.js";
@@ -38,7 +39,7 @@ export class ModuleService {
     }
   }
 
-  async getAllModules(query: FullQueryInterface): Promise<any> {
+  async getAllModules(query: FullQueryInterface): Promise<Awaited<ReturnType<ModuleRepository["findAllModules"]>>> {
     try {
       return this.repo.findAllModules(query);
     } catch (error) {
@@ -46,7 +47,7 @@ export class ModuleService {
     }
   }
 
-  async getAllProductsList(query: FullQueryInterface): Promise<any> {
+  async getAllProductsList(query: FullQueryInterface): Promise<Awaited<ReturnType<ModuleRepository["findAllModulesList"]>>> {
     try {
       return await this.repo.findAllModulesList(query);
     } catch (error) {
@@ -89,7 +90,7 @@ export class ModuleService {
     }
   }
 
-  async delete(id: string): Promise<any> {
+  async delete(id: string): Promise<Awaited<ReturnType<ModuleRepository["delete"]>>> {
     try {
       const module = await this.repo.findModuleById(id);
       if (!module) throw new AppError("Module not found.", 409);
@@ -99,7 +100,7 @@ export class ModuleService {
     }
   }
 
-  async createModuleFeature(moduleId: string, featureIds: string[]): Promise<any> {
+  async createModuleFeature(moduleId: string, featureIds: string[]): Promise<ModuleFeature[]> {
     try {
       return await AppDataSource.transaction(async () => {
         const module = await this.repo.findModuleById(moduleId);
@@ -125,7 +126,7 @@ export class ModuleService {
     }
   }
 
-  async getModuleFeaturesByModuleId(moduleId: string): Promise<any> {
+  async getModuleFeaturesByModuleId(moduleId: string): Promise<ModuleFeature[]> {
     try {
       const module = await this.repo.findModuleById(moduleId);
       if (!module) throw new AppError("Module not found.", 409);
@@ -135,7 +136,7 @@ export class ModuleService {
     }
   }
 
-  async updateModuleFeature(moduleId: string, featureIds: string[]): Promise<any> {
+  async updateModuleFeature(moduleId: string, featureIds: string[]): Promise<ModuleFeature[]> {
     try {
       return await AppDataSource.transaction(async () => {
         const module = await this.repo.findModuleById(moduleId);

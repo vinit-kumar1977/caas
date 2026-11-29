@@ -34,7 +34,7 @@ export class FeatureCatalogService {
     }
   }
 
-  async getAllFeatureCatalogs(query: FullQueryInterface): Promise<any> {
+  async getAllFeatureCatalogs(query: FullQueryInterface): Promise<Awaited<ReturnType<FeatureCatalogRepository["findAllFeatureCatalogs"]>>> {
     try {
       return this.repo.findAllFeatureCatalogs(query);
     } catch (error) {
@@ -42,7 +42,7 @@ export class FeatureCatalogService {
     }
   }
 
-  async getAllFeatureCatalogsList(query: FullQueryInterface): Promise<any> {
+  async getAllFeatureCatalogsList(query: FullQueryInterface): Promise<Awaited<ReturnType<FeatureCatalogRepository["findAllFeatureCatalogsList"]>>> {
     try {
       return this.repo.findAllFeatureCatalogsList(query);
     } catch (error) {
@@ -82,7 +82,7 @@ export class FeatureCatalogService {
     }
   }
 
-  async delete(id: string): Promise<any> {
+  async delete(id: string): Promise<Awaited<ReturnType<FeatureCatalogRepository["delete"]>>> {
     try {
         const featureCatalog = await this.repo.findFeatureCatalogById(id);
         if (!featureCatalog) throw new AppError("Feature catalog not found.", 409);

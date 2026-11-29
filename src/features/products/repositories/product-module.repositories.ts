@@ -1,4 +1,4 @@
-import { In, IsNull, Repository } from "typeorm";
+import { DeepPartial, DeleteResult, In, InsertResult, IsNull, Repository } from "typeorm";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
 import { ProductModule } from "../entities/product-module.entities.js";
 import { Module } from "../../modules/entities/module.entities.js";
@@ -23,28 +23,13 @@ export class ProductModuleRepository {
     });
   }
 
-  create(productModule: any) {
+  create(productModule: DeepPartial<ProductModule>): ProductModule {
     return this.getRepo().create(productModule);
   }
 
-  save(data: any) {
+  save(data: Pick<ProductModule, "product_id" | "module_id" | "sortOrder">[]): Promise<InsertResult> {
     return this.getRepo().insert(data);
   }
-
-  // findModulesByProductId(id: string) {
-  //   return this.getRepo()
-  //     .createQueryBuilder("pm")
-  //     .leftJoin("pm.module", "module")
-  //     .select([
-  //       "module.id",
-  //       "module.name",
-  //       "module.status",
-  //     ])
-  //     .where("pm.product_id = :id", { id })
-  //     .andWhere("module.deletedAt IS NULL")
-  //     .orderBy("pm.sortOrder", "ASC")
-  //     .getMany();
-  // }
 
   async getProductModulesByProductId(productId: string): Promise<ProductModule[]> {
     return this.getRepo()
@@ -58,7 +43,7 @@ export class ProductModuleRepository {
       .getMany();
   }
 
-  deleteModulesByProductId(productId: string) {
+  deleteModulesByProductId(productId: string): Promise<DeleteResult> {
     return this.getRepo().delete({ product_id: productId })
   }
 }

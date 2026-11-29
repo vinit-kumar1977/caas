@@ -38,7 +38,7 @@ export class ProductService {
     }
   }
 
-  async getAllProducts(query: FullQueryInterface): Promise<any> {
+  async getAllProducts(query: FullQueryInterface): Promise<Awaited<ReturnType<ProductRepository["findAllProducts"]>>> {
     try {
       return this.repo.findAllProducts(query);
     } catch (error) {
@@ -46,7 +46,7 @@ export class ProductService {
     }
   }
 
-  async getAllProductsList(query: FullQueryInterface): Promise<any> {
+  async getAllProductsList(query: FullQueryInterface): Promise<Awaited<ReturnType<ProductRepository["findAllProductsList"]>>> {
     try {
       return this.repo.findAllProductsList(query);
     } catch (error) {
@@ -54,7 +54,7 @@ export class ProductService {
     }
   }
 
-  async getProductDetail(id: string): Promise<any> {
+  async getProductDetail(id: string): Promise<Product> {
     try {
         const product = await this.repo.findProductById(id);
         if (!product) throw new AppError("Product not found.", 409);
@@ -85,7 +85,7 @@ export class ProductService {
     }
   }
 
-  async delete(id: string): Promise<any> {
+  async delete(id: string): Promise<Awaited<ReturnType<ProductRepository["delete"]>>> {
     try {
         const product = await this.repo.findProductById(id);
         if (!product) throw new AppError("Product not found.", 409);

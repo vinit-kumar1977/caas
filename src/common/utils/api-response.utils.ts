@@ -17,11 +17,13 @@ export class ApiResponse {
             // item: {
             //     [options.variable ?? "data"]: options.data ?? null,
             // },
-            ...(options.data && {
-                item: {
-                    [options.variable ?? "data"]: options.data,
-                },
-            }),
+            ...(options.data
+                ? {
+                    item: {
+                        [options.variable ?? "data"]: options.data,
+                    },
+                }
+                : {}),
             meta: {
                 requestId: meta.requestId,
                 timestamp: meta.timestamp,

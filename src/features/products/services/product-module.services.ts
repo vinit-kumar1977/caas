@@ -1,5 +1,6 @@
 import { AppError } from "../../../common/errors/app.errors.js";
 import { handleServiceError } from "../../../common/errors/service-error-handler.errors.js";
+import { DeleteResult, InsertResult } from "typeorm";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
 import { ProductModule } from "../entities/product-module.entities.js";
 import { productModuleRepository, ProductModuleRepository } from "../repositories/product-module.repositories.js";
@@ -11,7 +12,7 @@ export class ProductModuleService {
     private readonly repo: ProductModuleRepository = productModuleRepository,
     private readonly productRepo: ProductRepository = productRepository
   ) { }
-  async createProductModule(id: string, moduleIds: ICreateProductModule): Promise<any> {
+  async createProductModule(id: string, moduleIds: ICreateProductModule): Promise<InsertResult> {
     try {
       return await AppDataSource.transaction(async () => {
         /* validate product */
@@ -50,7 +51,7 @@ export class ProductModuleService {
     }
   }
 
-  async updateProductModule(id: string, moduleIds: IUpdateProductModule): Promise<any> {
+  async updateProductModule(id: string, moduleIds: IUpdateProductModule): Promise<DeleteResult | InsertResult> {
     try {
       return await AppDataSource.transaction(async () => {
         /* validate product */
