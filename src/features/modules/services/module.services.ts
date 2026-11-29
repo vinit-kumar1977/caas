@@ -70,12 +70,17 @@ export class ModuleService {
         const module = await this.repo.findModuleById(id);
         if (!module) throw new AppError("Module not found.", 409);
         if (moduleData.status) validateEnum(moduleData.status, ModuleStatus, "status");
-
-        module.name = moduleData.name || module.name;
-        module.status = moduleData.status || module.status;
-        module.icon = moduleData.icon || '';
-        module.settings = moduleData.settings || module.settings;
-        module.description = moduleData.description || '';
+        if (moduleData.routeKey !== undefined) {
+          const existingModule = await this.repo.findModuleByRouteKeyExcludeId(moduleData.routeKey, id);
+          if (existingModule) throw new AppError("Route key already exists.", 409);
+          module.routeKey = moduleData.routeKey;
+        }
+        if (moduleData.name !== undefined) module.name = moduleData.name;
+        if (moduleData.status !== undefined) module.status = moduleData.status;
+        if (moduleData.icon !== undefined) module.icon = moduleData.icon;
+        if (moduleData.settings !== undefined) module.settings = moduleData.settings;
+        if (moduleData.description !== undefined) module.description = moduleData.description;
+        if (moduleData.sortOrder !== undefined) module.sortOrder = moduleData.sortOrder;
 
         return await this.repo.save(module);
       });

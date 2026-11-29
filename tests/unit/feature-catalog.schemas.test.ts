@@ -10,7 +10,6 @@ describe("Feature catalog request schemas", () => {
         const validate = ajv.compile(createFeatureCatalogSchema);
 
         expect(validate({
-            code: "AUDIT_LOG",
             name: "Audit log",
             featureType: "boolean",
             features: { retention: { days: 90 }, enabled: true },
@@ -21,7 +20,6 @@ describe("Feature catalog request schemas", () => {
         const validate = ajv.compile(createFeatureCatalogSchema);
 
         expect(validate({
-            code: "AUDIT_LOG",
             name: "Audit log",
             featureType: "unknown",
             unexpected: true,
@@ -32,7 +30,6 @@ describe("Feature catalog request schemas", () => {
         const validate = ajv.compile(createFeatureCatalogSchema);
 
         expect(validate({
-            code: "AUDIT_LOG",
             name: "Audit log",
             featureType: "boolean",
             features: { options: { constructor: "blocked" } },
@@ -48,7 +45,6 @@ describe("Feature catalog request schemas", () => {
         }
 
         expect(validate({
-            code: "AUDIT_LOG",
             name: "Audit log",
             featureType: "boolean",
             features: { nested: nestedValue },
@@ -62,7 +58,6 @@ describe("Feature catalog request schemas", () => {
         );
 
         expect(validate({
-            code: "AUDIT_LOG",
             name: "Audit log",
             featureType: "boolean",
             features: oversizedFeatures,

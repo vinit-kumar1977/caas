@@ -68,12 +68,12 @@ export class FeatureCatalogService {
         const existingFeatureCatalogName = await this.repo.findFeatureCatalogByNameExcludeId(featureCatalogData.name, id);
         if(existingFeatureCatalogName) throw new AppError("Feature name already exists.", 409);
         if (featureCatalogData.status) validateEnum(featureCatalogData.status, FeatureCatalogStatus, "status");
-        featureCatalog.features = featureCatalogData.features || featureCatalog.features;
-        featureCatalog.featureType = featureCatalogData.featureType || featureCatalog.featureType;
-        featureCatalog.isSystem = featureCatalogData.isSystem || featureCatalog.isSystem;
-        featureCatalog.name = featureCatalogData.name || featureCatalog.name;
-        featureCatalog.status = featureCatalogData.status || featureCatalog.status;
-        featureCatalog.description = featureCatalogData.description || '';
+        if (featureCatalogData.features !== undefined) featureCatalog.features = featureCatalogData.features;
+        if (featureCatalogData.featureType !== undefined) featureCatalog.featureType = featureCatalogData.featureType;
+        if (featureCatalogData.isSystem !== undefined) featureCatalog.isSystem = featureCatalogData.isSystem;
+        if (featureCatalogData.name !== undefined) featureCatalog.name = featureCatalogData.name;
+        if (featureCatalogData.status !== undefined) featureCatalog.status = featureCatalogData.status;
+        if (featureCatalogData.description !== undefined) featureCatalog.description = featureCatalogData.description;
 
         return await this.repo.save(featureCatalog);
       });

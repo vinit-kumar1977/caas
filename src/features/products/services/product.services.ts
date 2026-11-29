@@ -71,12 +71,12 @@ export class ProductService {
         if (!product) throw new AppError("Product not found.", 409);
         if (productData.status) validateEnum(productData.status, ProductStatus, "status");
 
-        product.name = productData.name || product.name;
-        product.status = productData.status || product.status;
-        product.logo = productData.logo || '';
-        product.isPublic = productData.isPublic || product.isPublic;
-        product.settings = productData.settings || product.settings;
-        product.description = productData.description || '';
+        if (productData.name !== undefined) product.name = productData.name;
+        if (productData.status !== undefined) product.status = productData.status;
+        if (productData.logo !== undefined) product.logo = productData.logo;
+        if (productData.isPublic !== undefined) product.isPublic = productData.isPublic;
+        if (productData.settings !== undefined) product.settings = productData.settings;
+        if (productData.description !== undefined) product.description = productData.description;
 
         return await this.repo.save(product);
       });

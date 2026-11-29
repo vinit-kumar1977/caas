@@ -6,7 +6,7 @@ import { productModuleRepository, ProductModuleRepository } from "../repositorie
 import { productRepository, ProductRepository } from "../repositories/product.repositories.js";
 import { ICreateProductModule, IUpdateProductModule } from "../validations/product-module.validations.js";
 
-export class ProducModuletService {
+export class ProductModuleService {
   constructor(
     private readonly repo: ProductModuleRepository = productModuleRepository,
     private readonly productRepo: ProductRepository = productRepository
@@ -81,4 +81,5 @@ export class ProducModuletService {
 
 }
 
-export const productModuleService = new ProducModuletService();
+export const ProducModuletService = ProductModuleService;
+export const productModuleService = new ProductModuleService();

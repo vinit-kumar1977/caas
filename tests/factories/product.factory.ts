@@ -1,5 +1,5 @@
 import { createProductFixture } from "../fixtures/product.fixtures.js";
-import type { ICreateProduct } from "../../src/features/products/schemas/product.schemas.js";
+import type { ICreateProduct } from "../../src/features/products/validations/product.validations.js";
 
 export class ProductFactory {
   static create(overrides: Partial<ICreateProduct> = {}): ICreateProduct {

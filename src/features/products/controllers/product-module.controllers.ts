@@ -1,12 +1,12 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../../../common/errors/async-handler.errors.js";
 import { ApiResponse } from "../../../common/utils/api-response.utils.js";
-import { ProducModuletService } from "../services/product-module.services.js";
+import { ProductModuleService } from "../services/product-module.services.js";
 import { ICreateProductModule, IUpdateProductModule } from "../validations/product-module.validations.js";
 
 export class ProductModuleController {
 
-    constructor(private readonly productModuleService: ProducModuletService) { }
+    constructor(private readonly productModuleService: ProductModuleService) { }
 
     createProductModule = asyncHandler(async (req: Request, res: Response): Promise<void> => {
         const {id} = req.params;
@@ -24,7 +24,7 @@ export class ProductModuleController {
     updateProductModule = asyncHandler(async (req:Request,res:Response):Promise<any>=>{
         const {...moduleData}:IUpdateProductModule = req.body;
         const {id} = req.params;
-        const productModule = await this.productModuleService.updateProducyModule(id as string,moduleData)
+        const productModule = await this.productModuleService.updateProductModule(id as string,moduleData)
         ApiResponse.success(res, {statusCode:200,message:'Product Updated', data:{productModule}})
     });
 
