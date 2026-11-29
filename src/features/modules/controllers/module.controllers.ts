@@ -15,34 +15,54 @@ export class ModuleController {
         ApiResponse.success(res, { statusCode: 201, message: "Module created", data:module,variable:"module" });
     });
 
-    getAllModules = asyncHandler(async(req:Request,res:Response):Promise<any>=>{
+    getAllModules = asyncHandler(async(req:Request,res:Response):Promise<void>=>{
         const query = req.query as FullQueryInterface;
         const {data,pagination} =await this.service.getAllModules(query);
         ApiResponse.success(res,{statusCode:200,message:'Module fethed',data:data,variable: "modules",pagination})
     })
 
-    getModuleDetail = asyncHandler(async(req:Request,res:Response):Promise<any>=>{
+    getModuleDetail = asyncHandler(async(req:Request,res:Response):Promise<void>=>{
         const {id} = req.params;
         const module = await this.service.getModuleById(id as string);
         ApiResponse.success(res,{statusCode:200,message:'Module fethed',data:module,variable: "module"})
     });
 
-    updateModule = asyncHandler(async (req:Request,res:Response):Promise<any>=>{
+    updateModule = asyncHandler(async (req:Request,res:Response):Promise<void>=>{
         const {...moduleData}:IUpdateModule = req.body;
         const {id} = req.params;
         const module = await this.service.update(moduleData,id as string)
         ApiResponse.success(res, {statusCode:200,message:'Module Updated', data:{module}})
     });
 
-    deleteModule = asyncHandler(async (req:Request,res:Response):Promise<any>=>{
+    deleteModule = asyncHandler(async (req:Request,res:Response):Promise<void>=>{
         const {id} = req.params;
         await this.service.delete(id as string)
         ApiResponse.success(res, {statusCode:200,message:'Module Delete'})
     });
 
-    getAllModulesList = asyncHandler(async(req:Request,res:Response):Promise<any>=>{
+    getAllModulesList = asyncHandler(async(req:Request,res:Response):Promise<void>=>{
         const query = req.query as FullQueryInterface;
         const {data,pagination} =await this.service.getAllProductsList(query);
         ApiResponse.success(res,{statusCode:200,message:'Module fethed',data:data,variable: "modules",pagination})
     })
+
+    createModuleFeature = asyncHandler(async (req:Request,res:Response):Promise<void>=>{
+        const {id} = req.params;
+        const {featureIds} = req.body;
+        const moduleFeature = await this.service.createModuleFeature(id as string,featureIds as string[])
+        ApiResponse.success(res, {statusCode:201,message:'Module Feature Created', data:moduleFeature,variable:"moduleFeature"})
+    });
+
+    getModuleFeaturesByModuleId = asyncHandler(async (req:Request,res:Response):Promise<void>=>{
+        const {id} = req.params;
+        const moduleFeature = await this.service.getModuleFeaturesByModuleId(id as string)
+        ApiResponse.success(res, {statusCode:200,message:'Module Feature fethed', data:moduleFeature,variable:"moduleFeatures"})
+    });
+
+    updateModuleFeature = asyncHandler(async (req:Request,res:Response):Promise<void>=>{
+        const {id} = req.params;
+        const {featureIds} = req.body;
+        const moduleFeature = await this.service.updateModuleFeature(id as string,featureIds as string[])
+        ApiResponse.success(res, {statusCode:200,message:'Module Feature Updated', data:moduleFeature,variable:"moduleFeature"})
+    });
 }

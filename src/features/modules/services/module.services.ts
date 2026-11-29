@@ -4,20 +4,25 @@ import { FullQueryInterface } from "../../../common/schemas/query.schemas.js";
 import { validateEnum } from "../../../common/utils/enum-validator.utils.js";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
 import { Module } from "../entities/module.entities.js";
+import { ModuleFeature } from "../entities/module-feature.entities.js";
 import { ModuleStatus } from "../enums/module.enums.js";
+import { FeatureCatalogRepository, featureCatalogRepository } from "../repositories/feature-catalog.repositories.js";
 import { moduleRepository, ModuleRepository } from "../repositories/module.repositories.js";
 import { ICreateModule, IUpdateModule } from "../validations/module.validations.js";
 
 export class ModuleService {
-  constructor(private readonly repo: ModuleRepository = moduleRepository) { }
+  constructor(
+    private readonly repo: ModuleRepository = moduleRepository,
+    private readonly featureCatalogRepo: FeatureCatalogRepository = featureCatalogRepository
+  ) { }
   async createModule(moduleData: ICreateModule): Promise<Module> {
     try {
       return await AppDataSource.transaction(async () => {
         const existingModuleRouteKey = await this.repo.findModuleByRouteKey(moduleData.routeKey);
-        if(existingModuleRouteKey) throw new AppError("Route key already exists.", 409);
+        if (existingModuleRouteKey) throw new AppError("Route key already exists.", 409);
         if (moduleData.status) validateEnum(moduleData.status, ModuleStatus, "status");
 
-        const module = this.repo.create(
+        const module = await this.repo.create(
           {
             name: moduleData.name,
             description: moduleData.description ?? null,
@@ -34,7 +39,7 @@ export class ModuleService {
     }
   }
 
-  async getAllModules(query: FullQueryInterface): Promise<any> {
+  async getAllModules(query: FullQueryInterface): Promise<Awaited<ReturnType<ModuleRepository["findAllModules"]>>> {
     try {
       return this.repo.findAllModules(query);
     } catch (error) {
@@ -42,9 +47,9 @@ export class ModuleService {
     }
   }
 
-  async getAllProductsList(query: FullQueryInterface): Promise<any> {
+  async getAllProductsList(query: FullQueryInterface): Promise<Awaited<ReturnType<ModuleRepository["findAllModulesList"]>>> {
     try {
-      return this.repo.findAllModulesList(query);
+      return await this.repo.findAllModulesList(query);
     } catch (error) {
       throw handleServiceError(error);
     }
@@ -52,9 +57,9 @@ export class ModuleService {
 
   async getModuleById(id: string): Promise<Module> {
     try {
-        const module = await this.repo.findModuleById(id);
-        if (!module) throw new AppError("Module not found.", 409);
-        return module;
+      const module = await this.repo.findModuleById(id);
+      if (!module) throw new AppError("Module not found.", 409);
+      return module;
     } catch (error) {
       throw handleServiceError(error);
     }
@@ -66,12 +71,17 @@ export class ModuleService {
         const module = await this.repo.findModuleById(id);
         if (!module) throw new AppError("Module not found.", 409);
         if (moduleData.status) validateEnum(moduleData.status, ModuleStatus, "status");
-
-        module.name = moduleData.name || module.name;
-        module.status = moduleData.status || module.status;
-        module.icon = moduleData.icon || '';
-        module.settings = moduleData.settings || module.settings;
-        module.description = moduleData.description || '';
+        if (moduleData.routeKey !== undefined) {
+          const existingModule = await this.repo.findModuleByRouteKeyExcludeId(moduleData.routeKey, id);
+          if (existingModule) throw new AppError("Route key already exists.", 409);
+          module.routeKey = moduleData.routeKey;
+        }
+        if (moduleData.name !== undefined) module.name = moduleData.name;
+        if (moduleData.status !== undefined) module.status = moduleData.status;
+        if (moduleData.icon !== undefined) module.icon = moduleData.icon;
+        if (moduleData.settings !== undefined) module.settings = moduleData.settings;
+        if (moduleData.description !== undefined) module.description = moduleData.description;
+        if (moduleData.sortOrder !== undefined) module.sortOrder = moduleData.sortOrder;
 
         return await this.repo.save(module);
       });
@@ -80,15 +90,77 @@ export class ModuleService {
     }
   }
 
-  async delete(id: string): Promise<any> {
+  async delete(id: string): Promise<Awaited<ReturnType<ModuleRepository["delete"]>>> {
     try {
-        const product = await this.repo.findModuleById(id);
-        if (!product) throw new AppError("Product not found.", 409);
-        return await this.repo.delete(id);
+      const module = await this.repo.findModuleById(id);
+      if (!module) throw new AppError("Module not found.", 409);
+      return await this.repo.delete(id);
     } catch (error) {
       throw handleServiceError(error);
     }
   }
+
+  async createModuleFeature(moduleId: string, featureIds: string[]): Promise<ModuleFeature[]> {
+    try {
+      return await AppDataSource.transaction(async () => {
+        const module = await this.repo.findModuleById(moduleId);
+        if (!module) throw new AppError("Module not found.", 409);
+        const features = await this.featureCatalogRepo.getFeatureCatalogByIds(featureIds);
+        if (features.length !== featureIds.length) throw new AppError("One or more features not found.", 409);
+        const moduleFeatures = await Promise.all(
+          features.map(feature =>
+            this.repo.createModuleFeature({
+              moduleId: module.id,
+              module,
+              feature,
+              featureId: feature.id,
+            })
+          )
+        );
+
+        return await this.repo.saveModuleFeatures(moduleFeatures);
+
+      });
+    } catch (error) {
+      throw handleServiceError(error);
+    }
+  }
+
+  async getModuleFeaturesByModuleId(moduleId: string): Promise<ModuleFeature[]> {
+    try {
+      const module = await this.repo.findModuleById(moduleId);
+      if (!module) throw new AppError("Module not found.", 409);
+      return await this.repo.getModuleFeaturesByModuleId(moduleId);
+    } catch (error) {
+      throw handleServiceError(error);
+    }
+  }
+
+  async updateModuleFeature(moduleId: string, featureIds: string[]): Promise<ModuleFeature[]> {
+    try {
+      return await AppDataSource.transaction(async () => {
+        const module = await this.repo.findModuleById(moduleId);
+        if (!module) throw new AppError("Module not found.", 409);
+        const features = await this.featureCatalogRepo.getFeatureCatalogByIds(featureIds);
+        if (features.length !== featureIds.length) throw new AppError("One or more features not found.", 409);
+        await this.repo.removeModuleFeaturesByModuleId(moduleId);
+        const moduleFeatures = await Promise.all(
+          features.map(feature =>
+            this.repo.createModuleFeature({
+              moduleId: module.id,
+              module,
+              feature,
+              featureId: feature.id,
+            })
+          )
+        );
+        return await this.repo.saveModuleFeatures(moduleFeatures);
+      });
+    } catch (error) {
+      throw handleServiceError(error);
+    }
+  }
+        
 }
 
-export const moduleService = new ModuleService();
+  export const moduleService = new ModuleService();

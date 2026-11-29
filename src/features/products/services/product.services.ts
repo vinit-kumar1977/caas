@@ -15,12 +15,15 @@ export class ProductService {
       return await AppDataSource.transaction(async () => {
         const existingProduct = await this.repo.findProductByCode(productData.code);
         if (existingProduct) throw new AppError("Product code already exists.", 409);
+        const existingProductSubDomain = await this.repo.findProductBySubDomain(productData.subDomain);
+        if (existingProductSubDomain) throw new AppError("Product sub domain already exists.", 409);
         if (productData.status) validateEnum(productData.status, ProductStatus, "status");
 
         const product = this.repo.create(
           {
             code: productData.code.trim(),
             name: productData.name,
+            subDomain: productData.subDomain.trim(),
             description: productData.description ?? null,
             logo: productData.logo,
             status: productData.status,
@@ -35,7 +38,7 @@ export class ProductService {
     }
   }
 
-  async getAllProducts(query: FullQueryInterface): Promise<any> {
+  async getAllProducts(query: FullQueryInterface): Promise<Awaited<ReturnType<ProductRepository["findAllProducts"]>>> {
     try {
       return this.repo.findAllProducts(query);
     } catch (error) {
@@ -43,7 +46,7 @@ export class ProductService {
     }
   }
 
-  async getAllProductsList(query: FullQueryInterface): Promise<any> {
+  async getAllProductsList(query: FullQueryInterface): Promise<Awaited<ReturnType<ProductRepository["findAllProductsList"]>>> {
     try {
       return this.repo.findAllProductsList(query);
     } catch (error) {
@@ -51,7 +54,7 @@ export class ProductService {
     }
   }
 
-  async getProductDetail(id: string): Promise<any> {
+  async getProductDetail(id: string): Promise<Product> {
     try {
         const product = await this.repo.findProductById(id);
         if (!product) throw new AppError("Product not found.", 409);
@@ -68,12 +71,12 @@ export class ProductService {
         if (!product) throw new AppError("Product not found.", 409);
         if (productData.status) validateEnum(productData.status, ProductStatus, "status");
 
-        product.name = productData.name || product.name;
-        product.status = productData.status || product.status;
-        product.logo = productData.logo || '';
-        product.isPublic = productData.isPublic || product.isPublic;
-        product.settings = productData.settings || product.settings;
-        product.description = productData.description || '';
+        if (productData.name !== undefined) product.name = productData.name;
+        if (productData.status !== undefined) product.status = productData.status;
+        if (productData.logo !== undefined) product.logo = productData.logo;
+        if (productData.isPublic !== undefined) product.isPublic = productData.isPublic;
+        if (productData.settings !== undefined) product.settings = productData.settings;
+        if (productData.description !== undefined) product.description = productData.description;
 
         return await this.repo.save(product);
       });
@@ -82,7 +85,7 @@ export class ProductService {
     }
   }
 
-  async delete(id: string): Promise<any> {
+  async delete(id: string): Promise<Awaited<ReturnType<ProductRepository["delete"]>>> {
     try {
         const product = await this.repo.findProductById(id);
         if (!product) throw new AppError("Product not found.", 409);

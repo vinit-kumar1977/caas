@@ -32,6 +32,28 @@ export interface IUpdateModule {
     settings?: ModuleSettingsInterface;
 }
 
+export interface IModuleFeature {
+    featureIds?: string[];
+    status?: ModuleStatus;
+}
+
+export const moduleFeatureSchema: AnySchema = {
+    type: "object",
+    additionalProperties: false,
+    required: ["featureIds"],
+    properties: {
+        featureIds: {
+            type: "array",
+            nullable: true,
+            uniqueItems: true,
+            items: {
+                type: "string",
+                format: "uuid",
+            },
+        },
+    },
+};
+
 const settingsSchema = {
     type: "object",
     maxJsonBytes: 65536,
@@ -56,7 +78,7 @@ const moduleProperties = {
         type: "string",
         minLength: 2,
         maxLength: 150,
-        pattern: "^[a-z][a-z0-9_-]{1,149}$",
+        pattern: "^[a-z/_-]+$",
     },
 
     icon: {
@@ -83,7 +105,7 @@ const moduleProperties = {
 export const createModuleSchema: AnySchema = {
     type: "object",
     additionalProperties: false,
-    required: ["name","routeKey"],
+    required: ["name", "routeKey"],
     properties: moduleProperties,
 };
 

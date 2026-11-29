@@ -19,6 +19,10 @@ export class ProductRepository {
     return this.getRepo().findOneBy({ code, id: Not(id), deletedAt: IsNull() });
   }
 
+  findProductBySubDomain(subDomain: string) {
+    return this.getRepo().findOneBy({ subDomain, deletedAt: IsNull() });
+  }
+
   findProductById(id: string) {
     return this.getRepo().findOneBy({ id, deletedAt: IsNull() });
   }

@@ -1,16 +1,18 @@
 import { AppError } from "../../../common/errors/app.errors.js";
 import { handleServiceError } from "../../../common/errors/service-error-handler.errors.js";
+import { DeleteResult, InsertResult } from "typeorm";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
+import { ProductModule } from "../entities/product-module.entities.js";
 import { productModuleRepository, ProductModuleRepository } from "../repositories/product-module.repositories.js";
 import { productRepository, ProductRepository } from "../repositories/product.repositories.js";
 import { ICreateProductModule, IUpdateProductModule } from "../validations/product-module.validations.js";
 
-export class ProducModuletService {
+export class ProductModuleService {
   constructor(
     private readonly repo: ProductModuleRepository = productModuleRepository,
     private readonly productRepo: ProductRepository = productRepository
   ) { }
-  async createProductModule(id: string, moduleIds: ICreateProductModule): Promise<any> {
+  async createProductModule(id: string, moduleIds: ICreateProductModule): Promise<InsertResult> {
     try {
       return await AppDataSource.transaction(async () => {
         /* validate product */
@@ -38,18 +40,18 @@ export class ProducModuletService {
     }
   }
 
-  async getProductModule(id: string): Promise<any> {
+  async getProductModule(id: string): Promise<ProductModule[]> {
     try {
       const product = await this.productRepo.findProductById(id);
       if (!product) throw new AppError("Product not found.", 409);
-      const productModules = await this.repo.findModulesByProductId(id);
+      const productModules = await this.repo.getProductModulesByProductId(id);
       return productModules;
     } catch (error) {
       throw handleServiceError(error);
     }
   }
 
-  async updateProducyModule(id: string, moduleIds: IUpdateProductModule): Promise<any> {
+  async updateProductModule(id: string, moduleIds: IUpdateProductModule): Promise<DeleteResult | InsertResult> {
     try {
       return await AppDataSource.transaction(async () => {
         /* validate product */
@@ -80,4 +82,5 @@ export class ProducModuletService {
 
 }
 
-export const productModuleService = new ProducModuletService();
+export const ProducModuletService = ProductModuleService;
+export const productModuleService = new ProductModuleService();

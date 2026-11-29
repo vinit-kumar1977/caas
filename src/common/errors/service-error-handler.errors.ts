@@ -128,13 +128,6 @@ export function handleServiceError(error: unknown): AppError {
             case "23514":
                 return handleCheckConstraintError(dbError);
         }
-
-        // Log unhandled PostgreSQL errors internally.
-        console.error("Unhandled PostgreSQL error:", {
-            code: dbError.code,
-            constraint: dbError.constraint,
-            column: dbError.column,
-        });
     }
 
     // Unexpected errors.

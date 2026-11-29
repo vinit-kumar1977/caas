@@ -15,6 +15,7 @@ export interface ProductSettings {
 export interface ICreateProduct {
     name: string;
     code: string;
+    subDomain: string;
     description?: string | null;
     logo?: string | null;
     status?: ProductStatus;
@@ -44,6 +45,12 @@ const productProperties = {
         minLength: 3,
         maxLength: 50,
         pattern: "^[a-z][a-z0-9_]{2,49}$",
+    },
+    subDomain: {
+        type: "string",
+        minLength: 3,
+        maxLength: 100,
+        pattern: "^[a-z0-9]([a-z0-9-]{1,98}[a-z0-9])?$",
     },
 
     description: {
@@ -88,6 +95,7 @@ export const createProductSchema: AnySchema = {
     required: [
         "name",
         "code",
+        "subDomain",
     ],
 
     properties: productProperties,

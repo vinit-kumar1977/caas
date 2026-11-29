@@ -310,14 +310,14 @@ function applyFilter<T extends ObjectLiteral>(
     }
 }
 
-export function applySearchSortFilters<
+export async function  applySearchSortFilters<
     T extends ObjectLiteral,
 >(
     qb: SelectQueryBuilder<T>,
     alias: string,
     query: FullQueryInterface,
     policy: EntityQueryPolicy,
-): SelectQueryBuilder<T> {
+): Promise<SelectQueryBuilder<T>> {
     const search = normalizeSearch(query.search);
 
     if (search) {
