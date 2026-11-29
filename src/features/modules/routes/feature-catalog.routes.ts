@@ -1,0 +1,17 @@
+import { Router } from "express";
+import { validateRequest } from "../../../common/middlewares/validations/validate-request.validations.js";
+import { fullQuerySchema, IdSchema } from "../../../common/schemas/query.schemas.js";
+import { createFeatureCatalogSchema, updateFeatureCatalogSchema } from "../validations/feature-catalog.validations.js";
+import { createFeatureCatalogContainer } from "../containers/feature-catalog.containers.js";
+const routes = Router();
+
+const {controller} = createFeatureCatalogContainer();
+
+routes.post("/", validateRequest({body:createFeatureCatalogSchema}), controller.createFeatureCatalog);
+routes.get("/",validateRequest({query:fullQuerySchema}),controller.getAllFeatureCatalogs);
+routes.get("/list",validateRequest({query:fullQuerySchema}),controller.getAllFeatureCatalogsList);
+routes.get("/:id",validateRequest({params:IdSchema}),controller.getFeatureCatalogDetail);
+routes.put("/:id",validateRequest({body:updateFeatureCatalogSchema,params:IdSchema}),controller.updateFeatureCatalog);
+routes.delete("/:id",validateRequest({params:IdSchema}),controller.deleteFeatureCatalog);
+
+export default routes;

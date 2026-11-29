@@ -4,26 +4,30 @@ import { FullQueryInterface } from "../../../common/schemas/query.schemas.js";
 import { applySearchSortFilters, paginateQuery } from "../../../common/utils/query.utils.js";
 import { Module } from "../entities/module.entities.js";
 import { MODULE_QUERY_POLICY } from "../configs/module.configs.js";
+import { ModuleFeature } from "../entities/module-feature.entities.js";
 
 export class ModuleRepository {
 
     private getRepo(): Repository<Module> {
         return AppDataSource.getRepository(Module);
     }
-
-    findModuleByRouteKey(routeKey:string){
-        return this.getRepo().findOneBy({routeKey,deletedAt:IsNull()});
+    private getModuleFeatureRepo(): Repository<ModuleFeature> {
+        return AppDataSource.getRepository(ModuleFeature);
     }
 
-    findModuleByRouteKeyExcludeId(routeKey:string,id:string){
-        return this.getRepo().findOneBy({routeKey,id:Not(id),deletedAt:IsNull()});
+    async findModuleByRouteKey(routeKey: string) {
+        return await this.getRepo().findOneBy({ routeKey, deletedAt: IsNull() });
     }
 
-    findModuleById(id: string) {
-        return this.getRepo().findOneBy({ id, deletedAt: IsNull() });
+    async findModuleByRouteKeyExcludeId(routeKey: string, id: string) {
+        return await this.getRepo().findOneBy({ routeKey, id: Not(id), deletedAt: IsNull() });
     }
 
-    findAllModules(query: FullQueryInterface) {
+    async findModuleById(id: string) {
+        return await this.getRepo().findOneBy({ id, deletedAt: IsNull() });
+    }
+
+    async findAllModules(query: FullQueryInterface) {
         const repository = AppDataSource.getRepository(Module);
         const qb = repository
             .createQueryBuilder("m")
@@ -41,13 +45,13 @@ export class ModuleRepository {
         );
     }
 
-    findAllModulesList(query: FullQueryInterface) {
+    async findAllModulesList(query: FullQueryInterface) {
         const repository = AppDataSource.getRepository(Module);
         const qb = repository
             .createQueryBuilder("m")
             .where("m.deletedAt IS NULL")
             .andWhere("m.status = :status", { status: "active" })
-            .select(["m.id", "m.name", "m.icon","m.route_key"])
+            .select(["m.id", "m.name", "m.icon", "m.route_key"])
         applySearchSortFilters(
             qb,
             "m",
@@ -61,17 +65,39 @@ export class ModuleRepository {
         );
     }
 
-    create(data: DeepPartial<Module>): Module {
-        return this.getRepo().create(data);
+    async create(data: DeepPartial<Module>): Promise<Module> {
+        return await this.getRepo().create(data);
     }
 
-    save(module: Module) {
-        return this.getRepo().save(module);
+    async save(module: Module): Promise<Module> {
+        return await this.getRepo().save(module);
     }
 
-    delete(id: string) {
-        return this.getRepo().softDelete(id);
+    async delete(id: string) {
+        return await this.getRepo().softDelete(id);
     }
+
+    async createModuleFeature(data: Partial<ModuleFeature>): Promise<ModuleFeature> {
+        return await this.getModuleFeatureRepo().create(data);
+    }
+
+    async saveModuleFeatures(data: ModuleFeature[]): Promise<ModuleFeature[]> {
+        return await this.getModuleFeatureRepo().save(data);
+    }
+
+    async getModuleFeaturesByModuleId(moduleId: string): Promise<ModuleFeature[]> {
+        return await this.getModuleFeatureRepo().createQueryBuilder("mf")
+            .leftJoinAndSelect("mf.feature", "feature", "feature.deletedAt IS NULL AND feature.status = :status", { status: "active" })
+            .leftJoinAndSelect("mf.module", "module", "module.deletedAt IS NULL AND module.status = :status", { status: "active" })
+            .select(["mf.id", "mf.status", "module.id", "module.name", "feature.id", "feature.name", "feature.featureType", "feature.features"])
+            .where("mf.moduleId = :moduleId", { moduleId })
+            .getMany();
+    }
+
+    async removeModuleFeaturesByModuleId(moduleId: string): Promise<void> {
+        await this.getModuleFeatureRepo().delete({ moduleId });
+    }
+
 }
 
 export const moduleRepository = new ModuleRepository();

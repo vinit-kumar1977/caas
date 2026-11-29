@@ -15,32 +15,32 @@ export class ProductController {
         ApiResponse.success(res, { statusCode: 201, message: "Product created", data:product,variable:"product" });
     });
 
-    getAllProducts = asyncHandler(async(req:Request,res:Response):Promise<any>=>{
+    getAllProducts = asyncHandler(async(req:Request,res:Response):Promise<void>=>{
         const query = req.query as FullQueryInterface;
         const {data,pagination} =await this.service.getAllProducts(query);
         ApiResponse.success(res,{statusCode:200,message:'Product fethed',data:data,variable: "products",pagination})
     })
 
-    getProductDetail = asyncHandler(async(req:Request,res:Response):Promise<any>=>{
+    getProductDetail = asyncHandler(async(req:Request,res:Response):Promise<void>=>{
         const {id} = req.params
         const product = await this.service.getProductDetail(id as string);
         ApiResponse.success(res,{statusCode:200,message:'Product fethed',data:product,variable: "product"})
     })
 
-    updateProduct = asyncHandler(async (req:Request,res:Response):Promise<any>=>{
+    updateProduct = asyncHandler(async (req:Request,res:Response):Promise<void>=>{
         const {...productData}:IUpdateProduct = req.body;
         const {id} = req.params;
         const product = await this.service.update(productData,id as string)
         ApiResponse.success(res, {statusCode:200,message:'Product Updated', data:product,variable: "product"})
     });
 
-    deleteProduct = asyncHandler(async (req:Request,res:Response):Promise<any>=>{
+    deleteProduct = asyncHandler(async (req:Request,res:Response):Promise<void>=>{
         const {id} = req.params;
         await this.service.delete(id as string)
         ApiResponse.success(res, {statusCode:200,message:'Product Deleted'})
     });
 
-    getAllProductsList = asyncHandler(async(req:Request,res:Response):Promise<any>=>{
+    getAllProductsList = asyncHandler(async(req:Request,res:Response):Promise<void>=>{
         const query = req.query as FullQueryInterface;
         const {data,pagination} =await this.service.getAllProductsList(query);
         ApiResponse.success(res,{statusCode:200,message:'Product fethed',data:data,variable: "products",pagination})

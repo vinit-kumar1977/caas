@@ -31,16 +31,6 @@ export const errorHandler: ErrorRequestHandler = (
             : error.message;
     }
 
-    // Centralized logging
-    console.error({
-        timestamp: new Date().toISOString(),
-        method: req.method,
-        path: req.originalUrl,
-        statusCode,
-        error: error instanceof Error ? error.message : String(error),
-        stack: error instanceof Error ? error.stack : undefined,
-    });
-
     res.status(statusCode).json({
         success: false,
         statusCode,

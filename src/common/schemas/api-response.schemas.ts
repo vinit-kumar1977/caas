@@ -19,7 +19,7 @@ export interface ErrorDetailsInterface {
 export interface SuccessResponseInterface {
     statusCode: number;
     message?: string;
-    data?: any;
+    data?: unknown;
     variable?: string;
     pagination?: PaginationMetaInterface;
 }

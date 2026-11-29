@@ -7,3 +7,10 @@ export enum SubscriptionStatus {
   CANCELLED = "cancelled",
   EXPIRED = "expired",
 }
+
+export enum TenantStatus {
+  ACTIVE = "active",
+  INACTIVE = "inactive",
+  SUSPENDED = "suspended",
+  ARCHIVED = "archived",
+}
