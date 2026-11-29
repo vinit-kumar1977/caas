@@ -140,13 +140,13 @@ function normalizeFilterValue(
     }
 }
 
-async function applyFilter<T extends ObjectLiteral>(
+function applyFilter<T extends ObjectLiteral>(
     qb: SelectQueryBuilder<T>,
     alias: string,
     filter: FilterConditionInterface,
     index: number,
     fieldPolicy: QueryFieldPolicy,
-): Promise<void> {
+): void {
     const column = `${alias}.${filter.field}`;
     const parameter = `filter_${index}`;
 
