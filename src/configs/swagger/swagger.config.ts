@@ -188,10 +188,14 @@ function collectRoutes(router: Router): Array<{ path: string; method: string }> 
                         : {};
 
                 for (const routePath of strings(layer.route.path)) {
+                    const fullPath = joinPaths(prefix, routePath);
+                    const pathname = openApiPath(fullPath);
+                    if (pathname === "/docs.json") continue;
+
                     for (const method of routeMethods) {
                         if (methods[method]) {
                             discovered.push({
-                                path: openApiPath(joinPaths(prefix, routePath)),
+                                path: pathname,
                                 method,
                             });
                         }
