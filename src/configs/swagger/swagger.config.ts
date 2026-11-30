@@ -280,14 +280,14 @@ function createOperation(
 
 export function createSwaggerSpec(
     router: Router = apiRouter,
-    serverUrl?: string,
+    servers?: Array<{ url: string; description?: string }>,
 ) {
     const spec = swaggerJsdoc(swaggerOptions) as OpenApiSpec;
     const paths = spec.paths ?? {};
     const tags = spec.tags ?? [];
 
-    if (serverUrl) {
-        spec.servers = [{ url: serverUrl, description: "Current server" }];
+    if (servers) {
+        spec.servers = servers;
     }
 
     for (const { path: pathname, method } of collectRoutes(router)) {
