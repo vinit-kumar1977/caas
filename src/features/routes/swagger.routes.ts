@@ -10,8 +10,14 @@ router.get("/docs.json", (req, res) => {
         return res.status(400).json({ message: "The request host is required." });
     }
 
-    const serverUrl = new URL("/api/v1", `${req.protocol}://${host}`).toString();
-    return res.json(createSwaggerSpec(undefined, serverUrl));
+    const protocols = req.protocol === "https"
+        ? ["https", "http"]
+        : ["http", "https"];
+    const servers = protocols.map((protocol) => ({
+        url: new URL("/api/v1", `${protocol}://${host}`).toString(),
+        description: `${protocol.toUpperCase()} server`,
+    }));
+    return res.json(createSwaggerSpec(undefined, servers));
 });
 
 router.use(
