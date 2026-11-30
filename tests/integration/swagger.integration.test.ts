@@ -22,4 +22,23 @@ describe("Swagger documentation", () => {
         ]);
         expect(response.body.paths).toHaveProperty("/products");
     });
+
+    it("prefers HTTPS when the request arrived through an HTTPS proxy", async () => {
+        const previousTrustProxy = app.get("trust proxy");
+        app.set("trust proxy", true);
+
+        try {
+            const response = await request(app)
+                .get("/api/v1/docs.json")
+                .set("host", "staging.example.test")
+                .set("x-forwarded-proto", "https");
+
+            expect(response.body.servers[0]).toEqual({
+                url: "https://staging.example.test/api/v1",
+                description: "HTTPS server",
+            });
+        } finally {
+            app.set("trust proxy", previousTrustProxy);
+        }
+    });
 });

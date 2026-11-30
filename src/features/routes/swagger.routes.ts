@@ -10,7 +10,10 @@ router.get("/docs.json", (req, res) => {
         return res.status(400).json({ message: "The request host is required." });
     }
 
-    const servers = ["http", "https"].map((protocol) => ({
+    const protocols = req.protocol === "https"
+        ? ["https", "http"]
+        : ["http", "https"];
+    const servers = protocols.map((protocol) => ({
         url: new URL("/api/v1", `${protocol}://${host}`).toString(),
         description: `${protocol.toUpperCase()} server`,
     }));
