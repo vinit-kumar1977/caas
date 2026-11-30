@@ -9,6 +9,10 @@ router.use(
     swaggerUi.serve,
     swaggerUi.setup(swaggerSpec, {
         explorer: true,
+        customSiteTitle: "CAAS API Documentation",
+        swaggerOptions: {
+            persistAuthorization: true,
+        },
     }),
 );
 

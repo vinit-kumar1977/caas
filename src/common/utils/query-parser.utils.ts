@@ -6,29 +6,13 @@ function parseInteger(
     field: string,
 ): number | undefined {
     if (value === undefined) return undefined;
+    if (typeof value !== "string" && typeof value !== "number")throw new AppError(`Invalid ${field}.`, 400);
 
-    if (typeof value !== "string") {
-        throw new AppError(
-            `Invalid ${field}.`,
-            400,
-        );
-    }
+    const stringValue = String(value);
+    if (!/^[1-9]\d*$/.test(stringValue)) throw new AppError(`Invalid ${field}.`, 400);
 
-    if (!/^\d+$/.test(value)) {
-        throw new AppError(
-            `Invalid ${field}.`,
-            400,
-        );
-    }
-
-    const result = Number(value);
-
-    if (!Number.isSafeInteger(result)) {
-        throw new AppError(
-            `Invalid ${field}.`,
-            400,
-        );
-    }
+    const result = Number(stringValue);
+    if (!Number.isSafeInteger(result)) throw new AppError(`Invalid ${field}.`, 400);
 
     return result;
 }

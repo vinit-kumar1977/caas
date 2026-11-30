@@ -4,6 +4,8 @@ import { fileURLToPath } from "node:url";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const toSwaggerGlob = (relativePath: string): string =>
+    path.resolve(__dirname, relativePath).replace(/\\/g, "/");
 
 const swaggerOptions: swaggerJsdoc.Options = {
     definition: {
@@ -14,6 +16,13 @@ const swaggerOptions: swaggerJsdoc.Options = {
             version: "1.0.0",
             description: "Centralized API documentation for CAAS platform.",
         },
+
+        tags: [
+            { name: "Health", description: "Service health endpoints" },
+            { name: "Products", description: "Product management" },
+            { name: "Modules", description: "Module management" },
+            { name: "Feature Catalogs", description: "Feature catalog management" },
+        ],
 
         servers: [
             {
@@ -35,8 +44,132 @@ const swaggerOptions: swaggerJsdoc.Options = {
                     description: "Enter your access token",
                 },
             },
+            parameters: {
+                Id: {
+                    name: "id",
+                    in: "path",
+                    required: true,
+                    schema: { type: "string", format: "uuid" },
+                },
+                Page: {
+                    name: "page",
+                    in: "query",
+                    schema: { type: "integer", minimum: 1, default: 1 },
+                },
+                Limit: {
+                    name: "limit",
+                    in: "query",
+                    schema: { type: "integer", minimum: 1, maximum: 100, default: 20 },
+                },
+                Search: {
+                    name: "search",
+                    in: "query",
+                    schema: { type: "string", maxLength: 200 },
+                },
+                SortBy: {
+                    name: "sortBy",
+                    in: "query",
+                    schema: { type: "string" },
+                },
+                SortOrder: {
+                    name: "sortOrder",
+                    in: "query",
+                    schema: { type: "string", enum: ["ASC", "DESC"] },
+                },
+            },
+            responses: {
+                ValidationError: {
+                    description: "The request failed validation",
+                    content: {
+                        "application/json": {
+                            schema: { $ref: "#/components/schemas/ApiError" },
+                        },
+                    },
+                },
+                NotFound: {
+                    description: "The requested resource was not found",
+                    content: {
+                        "application/json": {
+                            schema: { $ref: "#/components/schemas/ApiError" },
+                        },
+                    },
+                },
+            },
 
             schemas: {
+                Pagination: {
+                    type: "object",
+                    properties: {
+                        totalRecord: { type: "integer" },
+                        totalPage: { type: "integer" },
+                        currentPage: { type: "integer" },
+                        perPage: { type: "integer" },
+                        nextPage: { type: "boolean" },
+                        prevPage: { type: "boolean" },
+                    },
+                },
+                AuditEntity: {
+                    type: "object",
+                    properties: {
+                        id: { type: "string", format: "uuid" },
+                        createdAt: { type: "string", format: "date-time" },
+                        updatedAt: { type: "string", format: "date-time" },
+                        deletedAt: { type: "string", format: "date-time", nullable: true },
+                        createdBy: { type: "string", format: "uuid", nullable: true },
+                        updatedBy: { type: "string", format: "uuid", nullable: true },
+                    },
+                },
+                Product: {
+                    allOf: [
+                        { $ref: "#/components/schemas/AuditEntity" },
+                        {
+                            type: "object",
+                            properties: {
+                                name: { type: "string" },
+                                code: { type: "string" },
+                                subDomain: { type: "string" },
+                                description: { type: "string", nullable: true },
+                                logo: { type: "string", nullable: true },
+                                status: { type: "string", enum: ["active", "inactive", "archived"] },
+                                isPublic: { type: "boolean" },
+                                settings: { type: "object", additionalProperties: true },
+                            },
+                        },
+                    ],
+                },
+                Module: {
+                    allOf: [
+                        { $ref: "#/components/schemas/AuditEntity" },
+                        {
+                            type: "object",
+                            properties: {
+                                name: { type: "string" },
+                                description: { type: "string", nullable: true },
+                                routeKey: { type: "string" },
+                                icon: { type: "string", nullable: true },
+                                status: { type: "string", enum: ["active", "inactive", "archived"] },
+                                sortOrder: { type: "integer" },
+                                settings: { type: "object", additionalProperties: true },
+                            },
+                        },
+                    ],
+                },
+                FeatureCatalog: {
+                    allOf: [
+                        { $ref: "#/components/schemas/AuditEntity" },
+                        {
+                            type: "object",
+                            properties: {
+                                name: { type: "string" },
+                                description: { type: "string", nullable: true },
+                                featureType: { type: "string", enum: ["boolean", "limit", "config", "action", "ui"] },
+                                features: { type: "object", additionalProperties: true },
+                                isSystem: { type: "boolean" },
+                                status: { type: "string", enum: ["active", "inactive", "archived"] },
+                            },
+                        },
+                    ],
+                },
                 ApiError: {
                     type: "object",
                     properties: {
@@ -76,10 +209,10 @@ const swaggerOptions: swaggerJsdoc.Options = {
     },
 
     apis: [
-        path.resolve(
-            __dirname,
-            "../../features/**/*.routes.ts",
-        ),
+        toSwaggerGlob("../../features/**/*.routes.ts"),
+        toSwaggerGlob("../../features/**/*.routes.js"),
+        toSwaggerGlob("../../routes/**/*.routes.ts"),
+        toSwaggerGlob("../../routes/**/*.routes.js"),
     ],
 };
 

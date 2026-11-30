@@ -5,7 +5,7 @@ import mainRoutes from "../features/routes/index.routes.js";
 
 const router = Router();
 
-router.get("/health", (_req, res: Response) => {
+router.get("/v1/health", (_req, res: Response) => {
     return res.status(200).json({
         success: true,
         status: "healthy",
