@@ -34,7 +34,7 @@ function validateSearchField(
 ): void {
     if (!policy.searchableFields.includes(field)) {
         throw new AppError(
-            "Invalid search field.",
+            `Search field "${field}" is not allowed.`,
             400,
         );
     }

@@ -32,7 +32,7 @@ export class ModuleRepository {
         const qb = repository
             .createQueryBuilder("m")
             .where("m.deletedAt IS NULL")
-        applySearchSortFilters(
+        await applySearchSortFilters(
             qb,
             "m",
             query,
@@ -52,7 +52,7 @@ export class ModuleRepository {
             .where("m.deletedAt IS NULL")
             .andWhere("m.status = :status", { status: "active" })
             .select(["m.id", "m.name", "m.icon", "m.route_key"])
-        applySearchSortFilters(
+        await applySearchSortFilters(
             qb,
             "m",
             query,

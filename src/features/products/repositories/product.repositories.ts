@@ -27,12 +27,12 @@ export class ProductRepository {
     return this.getRepo().findOneBy({ id, deletedAt: IsNull() });
   }
 
-  findAllProducts(query: FullQueryInterface) {
+  async findAllProducts(query: FullQueryInterface) {
     const repository = AppDataSource.getRepository(Product);
     const qb = repository
       .createQueryBuilder("p")
       .where("p.deletedAt IS NULL")
-    applySearchSortFilters(
+    await applySearchSortFilters(
       qb,
       "p",
       query,
@@ -45,14 +45,14 @@ export class ProductRepository {
     );
   }
 
-  findAllProductsList(query: FullQueryInterface) {
+  async findAllProductsList(query: FullQueryInterface) {
     const repository = AppDataSource.getRepository(Product);
     const qb = repository
       .createQueryBuilder("p")
       .where("p.deletedAt IS NULL")
       .andWhere("p.status = :status", { status: "active" })
       .select(["p.id","p.name","p.code","p.logo"])
-    applySearchSortFilters(
+    await applySearchSortFilters(
       qb,
       "p",
       query,
