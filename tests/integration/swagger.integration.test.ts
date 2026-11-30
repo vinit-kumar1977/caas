@@ -10,11 +10,16 @@ describe("Swagger documentation", () => {
 
         expect(response.status).toBe(200);
         expect(response.body.openapi).toBe("3.0.3");
-        expect(response.body.servers).toContainEqual(
-            expect.objectContaining({
+        expect(response.body.servers).toEqual([
+            {
                 url: "http://staging.example.test/api/v1",
-            }),
-        );
+                description: "HTTP server",
+            },
+            {
+                url: "https://staging.example.test/api/v1",
+                description: "HTTPS server",
+            },
+        ]);
         expect(response.body.paths).toHaveProperty("/products");
     });
 });
