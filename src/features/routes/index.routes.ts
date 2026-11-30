@@ -2,12 +2,19 @@ import { Router } from "express";
 import productRoutes from "../products/routes/product.routes.js";
 import moduleRoutes from "../modules/routes/module.routes.js"
 import featureCatalogRoutes from "../modules/routes/feature-catalog.routes.js"
-import swaggerRouter from "./swagger.routes.js"
-const routes = Router();
+import tenantRoutes from "../tenants/routes/tenant.routes.js"
 
-routes.use("/",swaggerRouter)
-routes.use("/products", productRoutes);
-routes.use("/modules",moduleRoutes);
-routes.use("/feature-catalogs",featureCatalogRoutes);
+const registry: ReadonlyArray<[string, Router]> = [
+  ["/products", productRoutes],
+  ["/modules", moduleRoutes],
+  ["/feature-catalogs", featureCatalogRoutes],
+  ["/tenants", tenantRoutes],
+];
+
+const v1 = Router();
+registry.forEach(([path, router]) => v1.use(path, router));
+
+const routes = Router();
+routes.use("/v1", v1);
 
 export default routes;
