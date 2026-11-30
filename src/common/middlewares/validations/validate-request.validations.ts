@@ -1,219 +1,287 @@
-
 import type { RequestHandler } from "express";
 import type {
-  AnySchema,
-  ErrorObject,
-  ValidateFunction,
+    AnySchema,
+    ErrorObject,
+    ValidateFunction,
 } from "ajv";
 
 import type {
-  RequestValidationSchemas,
-  RequestValidationSource,
-  ValidationErrorDetail,
+    RequestValidationSchemas,
+    RequestValidationSource,
+    ValidationErrorDetail,
 } from "./validation-type.validations.js";
 
-import ajv  from "./ajv.validations.js";
+import ajv from "./ajv.validations.js";
+import { parseFullQuery } from "../../utils/query-parser.utils.js";
+
+interface SchemaProperties {
+    properties?: Record<string, unknown>;
+}
+
+interface CompiledSchemaEntry {
+    source: RequestValidationSource;
+    schema: AnySchema;
+    validator: ValidateFunction;
+}
 
 const compiledSchemas = new Map<AnySchema, ValidateFunction>();
 
 function getValidator(schema: AnySchema): ValidateFunction {
-  let validator = compiledSchemas.get(schema);
+    let validator = compiledSchemas.get(schema);
 
-  if (!validator) {
-    validator = ajv.compile(schema);
-    compiledSchemas.set(schema, validator);
-  }
+    if (!validator) {
+        validator = ajv.compile(schema);
+        compiledSchemas.set(schema, validator);
+    }
 
-  return validator;
+    return validator;
 }
 
 function formatValidationErrors(
-  errors: ErrorObject[] = [],
+    errors: ErrorObject[] | null | undefined,
 ): ValidationErrorDetail[] {
-  return errors.map((error) => {
-    const params = error.params as {
-      missingProperty?: string;
-      additionalProperty?: string;
-      limit?: number;
-    };
+    if (!errors?.length) {
+        return [];
+    }
 
-    const field =
-      error.keyword === "required"
-        ? params.missingProperty ?? "body"
-        : error.keyword === "additionalProperties"
-          ? params.additionalProperty ?? "body"
-          : error.instancePath
+    return errors.map((error): ValidationErrorDetail => {
+        const field = error.instancePath
             .split("/")
             .filter(Boolean)
-            .pop()
-            ?.replace(/~1/g, "/")
-            .replace(/~0/g, "~") ?? "body";
+            .map((segment) =>
+                segment.replace(/~1/g, "/").replace(/~0/g, "~"),
+            )
+            .join(".");
 
-    const label = field
-      .replace(/([A-Z])/g, " $1")
-      .replace(/[_-]/g, " ")
-      .replace(/^./, (char) => char.toUpperCase());
+        const property = error.params as Record<string, unknown>;
 
-    let message = "Invalid value.";
+        let message: string;
 
-    switch (error.keyword) {
-      case "required":
-        message = `${label} is required.`;
-        break;
+        switch (error.keyword) {
+            case "required":
+                message = `${String(property.missingProperty)} is required.`;
+                break;
 
-      case "type":
-        message = `${label} must be a valid ${error.params.type}.`;
-        break;
+            case "type":
+                message = `${field || "Field"} must be ${String(property.type)}.`;
+                break;
 
-      case "minLength":
-        message = `${label} must contain at least ${params.limit} characters.`;
-        break;
+            case "minLength":
+                message = `${field} must contain at least ${String(property.limit)} characters.`;
+                break;
 
-      case "maxLength":
-        message = `${label} must not exceed ${params.limit} characters.`;
-        break;
+            case "maxLength":
+                message = `${field} must contain at most ${String(property.limit)} characters.`;
+                break;
 
-      case "minimum":
-        message = `${label} must be at least ${params.limit}.`;
-        break;
+            case "minimum":
+                message = `${field} must be greater than or equal to ${String(property.limit)}.`;
+                break;
 
-      case "maximum":
-        message = `${label} must not exceed ${params.limit}.`;
-        break;
+            case "maximum":
+                message = `${field} must be less than or equal to ${String(property.limit)}.`;
+                break;
 
-      case "format": {
-        const formatMessages: Record<string, string> = {
-          email: "must be a valid email address.",
-          "date-time": "must be a valid date and time (ISO 8601 format).",
-          date: "must be a valid date (YYYY-MM-DD).",
-          time: "must be a valid time.",
-          uri: "must be a valid URL.",
-          url: "must be a valid URL.",
-          uuid: "must be a valid UUID.",
-          ipv4: "must be a valid IPv4 address.",
-          ipv6: "must be a valid IPv6 address.",
+            case "exclusiveMinimum":
+                message = `${field} must be greater than ${String(property.limit)}.`;
+                break;
+
+            case "exclusiveMaximum":
+                message = `${field} must be less than ${String(property.limit)}.`;
+                break;
+
+            case "format":
+                message = `${field} must be a valid ${String(property.format)}.`;
+                break;
+
+            case "pattern":
+                message = `${field} has an invalid format.`;
+                break;
+
+            case "enum":
+                message = `${field} must be one of the allowed values.`;
+                break;
+
+            case "additionalProperties":
+                message = `Unknown field: ${String(property.additionalProperty)}.`;
+                break;
+
+            case "minItems":
+                message = `${field} must contain at least ${String(property.limit)} items.`;
+                break;
+
+            case "maxItems":
+                message = `${field} must contain at most ${String(property.limit)} items.`;
+                break;
+
+            case "uniqueItems":
+                message = `${field} must not contain duplicate items.`;
+                break;
+
+            case "const":
+                message = `${field} must match the required value.`;
+                break;
+
+            case "false schema":
+                message = `${field || "Field"} is not allowed.`;
+                break;
+
+            case "oneOf":
+                message = `${field || "Field"} must match exactly one allowed structure.`;
+                break;
+
+            case "anyOf":
+                message = `${field || "Field"} does not match any allowed structure.`;
+                break;
+
+            case "not":
+                message = `${field || "Field"} contains an invalid value.`;
+                break;
+
+            case "if":
+                message = `${field || "Field"} does not satisfy the required condition.`;
+                break;
+
+            default:
+                message = error.message ?? "Invalid field.";
+                break;
+        }
+
+        return {
+            field: field || String(property.missingProperty || "request"),
+            message,
         };
-
-        message = `${label} ${formatMessages[error.params.format] ?? "has an invalid format."}`;
-        break;
-      }
-
-      case "pattern": {
-        const patternMessages: Record<string, string> = {
-          "^[A-Z0-9_-]+$":
-            "must contain only uppercase letters, numbers, underscores, and hyphens.",
-          "^[a-zA-Z0-9_-]+$":
-            "must contain only letters, numbers, underscores, and hyphens.",
-          "^[0-9]+$":
-            "must contain only numeric digits.",
-          "^[a-zA-Z]+$":
-            "must contain only letters.",
-          "^[0-9]{10}$":
-            "must contain exactly 10 digits.",
-        };
-
-        message =
-          `${label} ${patternMessages[error.params.pattern] ?? "has an invalid format. Please check the required format."}`;
-        break;
-      }
-
-      case "enum":
-        message = `${label} contains an invalid value.`;
-        break;
-
-      case "additionalProperties":
-        message = `${label} is not allowed.`;
-        break;
-
-      case "minItems":
-        message = `${label} must contain at least ${params.limit} items.`;
-        break;
-
-      case "maxItems":
-        message = `${label} must not contain more than ${params.limit} items.`;
-        break;
-
-      case "uniqueItems":
-        message = `${label} must not contain duplicate values.`;
-        break;
-
-      case "const":
-        message = `${label} contains an invalid value.`;
-        break;
-
-      case "dependencies":
-      case "dependentRequired":
-        message = `${label} is missing a required related field.`;
-        break;
-    }
-
-    return {
-      field,
-      message,
-    };
-  });
+    });
 }
 
-export function validateRequest(
-  schemas: RequestValidationSchemas,
-): RequestHandler {
-  const validators = Object.entries(schemas).map(
-    ([source, schema]) => ({
-      source: source as RequestValidationSource,
-      validator: getValidator(schema),
-    }),
-  );
+function normalizeQuery(
+    rawQuery: Record<string, unknown>,
+    schema: AnySchema,
+): Record<string, unknown> {
+    const schemaProperties = (
+        schema as SchemaProperties
+    ).properties;
 
-  return (req, res, next) => {
-    const errors: ValidationErrorDetail[] = [];
+    const normalized = { ...rawQuery };
 
-    for (const { source, validator } of validators) {
-      let data: unknown;
+    // Only normalize queries that use the full query schema.
+    if (
+        schemaProperties?.page !== undefined &&
+        schemaProperties?.limit !== undefined
+    ) {
+        const parsed = parseFullQuery(rawQuery);
 
-      switch (source) {
-        case "body":
-          data = req.body;
-          break;
-
-        case "query":
-          data = req.query;
-          break;
-
-        case "params":
-          data = req.params;
-          break;
-
-        case "headers":
-          data = req.headers;
-          break;
-
-        default:
-          continue;
-      }
-
-      const valid = validator(data);
-
-      if (!valid) {
-        errors.push(
-          ...formatValidationErrors(validator.errors ?? []),
-        );
-      }
+        Object.assign(normalized, parsed);
     }
 
-    if (errors.length > 0) {
-      return res.status(400).json({
+    return normalized;
+}
+
+function createValidationResponse(
+    errors: ValidationErrorDetail[],
+    req: Parameters<RequestHandler>[0],
+    res: Parameters<RequestHandler>[1],
+): void {
+    res.status(400).json({
         success: false,
         statusCode: 400,
         error: {
-          code: "VALIDATION_ERROR",
-          message: "Request validation failed.",
-          details: errors,
+            code: "VALIDATION_ERROR",
+            message: "Request validation failed.",
+            details: errors,
         },
         timestamp: new Date().toISOString(),
         path: req.originalUrl,
-      });
-    }
+    });
+}
 
-    return next();
-  };
+export function validateRequest(
+    schemas: RequestValidationSchemas,
+): RequestHandler {
+    const validators: CompiledSchemaEntry[] = Object.entries(
+        schemas,
+    ).map(([source, schema]) => ({
+        source: source as RequestValidationSource,
+        schema,
+        validator: getValidator(schema),
+    }));
+
+    return (req, res, next): void => {
+        const validationErrors: ValidationErrorDetail[] = [];
+
+        for (const { source, schema, validator } of validators) {
+            let data: unknown;
+
+            switch (source) {
+                case "body":
+                    data = req.body;
+                    break;
+
+                case "query":
+                    data = req.query;
+                    break;
+
+                case "params":
+                    data = req.params;
+                    break;
+
+                case "headers":
+                    data = req.headers;
+                    break;
+
+                default:
+                    continue;
+            }
+
+            // Normalize the full query before AJV validation.
+            if (source === "query") {
+                try {
+                    const normalizedQuery = normalizeQuery(
+                        data as Record<string, unknown>,
+                        schema,
+                    );
+
+                    // Express 5 exposes query as a getter.
+                    Object.defineProperty(req, "query", {
+                        value: normalizedQuery,
+                        writable: true,
+                        configurable: true,
+                    });
+
+                    data = normalizedQuery;
+                } catch (error: unknown) {
+                    const message = error instanceof Error
+                        ? error.message
+                        : "Invalid query parameters.";
+
+                    validationErrors.push({
+                        field: "query",
+                        message,
+                    });
+
+                    continue;
+                }
+            }
+
+            const isValid = validator(data);
+
+            if (!isValid) {
+                validationErrors.push(
+                    ...formatValidationErrors(validator.errors),
+                );
+            }
+        }
+
+        if (validationErrors.length > 0) {
+            createValidationResponse(
+                validationErrors,
+                req,
+                res,
+            );
+
+            return;
+        }
+
+        next();
+    };
 }

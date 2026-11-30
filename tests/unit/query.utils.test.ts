@@ -104,7 +104,10 @@ describe("applySearchSortFilters", () => {
     await expect(applySearchSortFilters(invalidField.queryBuilder, "p", {
       search: "x",
       searchField: "password",
-    }, policy)).rejects.toMatchObject({ statusCode: 400, message: "Invalid search field." });
+    }, policy)).rejects.toMatchObject({
+      statusCode: 400,
+      message: 'Search field "password" is not allowed.',
+    });
   });
 
   it("rejects unsupported sort fields and sort orders", async () => {
