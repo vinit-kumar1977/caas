@@ -1,6 +1,8 @@
+import type { Router } from "express";
 import swaggerJsdoc from "swagger-jsdoc";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import apiRouter from "../../routes/index.routes.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -12,26 +14,22 @@ const swaggerOptions: swaggerJsdoc.Options = {
         openapi: "3.0.3",
 
         info: {
-            title: "CAAS Backend API",
+            title: "CAAS API Collections",
             version: "1.0.0",
             description: "Centralized API documentation for CAAS platform.",
         },
 
-        tags: [
-            { name: "Health", description: "Service health endpoints" },
-            { name: "Products", description: "Product management" },
-            { name: "Modules", description: "Module management" },
-            { name: "Feature Catalogs", description: "Feature catalog management" },
-        ],
+        // tags: [
+        //     { name: "Health", description: "Service health endpoints" },
+        //     { name: "Products", description: "Product management" },
+        //     { name: "Modules", description: "Module management" },
+        //     { name: "Feature Catalogs", description: "Feature catalog management" },
+        // ],
 
         servers: [
             {
-                url: "http://localhost:3000/api/v1",
-                description: "Development Server",
-            },
-            {
-                url: "https://api.example.com/api/v1",
-                description: "Production Server",
+                url: "/api/v1",
+                description: "Current server",
             },
         ],
 
@@ -96,115 +94,6 @@ const swaggerOptions: swaggerJsdoc.Options = {
                 },
             },
 
-            schemas: {
-                Pagination: {
-                    type: "object",
-                    properties: {
-                        totalRecord: { type: "integer" },
-                        totalPage: { type: "integer" },
-                        currentPage: { type: "integer" },
-                        perPage: { type: "integer" },
-                        nextPage: { type: "boolean" },
-                        prevPage: { type: "boolean" },
-                    },
-                },
-                AuditEntity: {
-                    type: "object",
-                    properties: {
-                        id: { type: "string", format: "uuid" },
-                        createdAt: { type: "string", format: "date-time" },
-                        updatedAt: { type: "string", format: "date-time" },
-                        deletedAt: { type: "string", format: "date-time", nullable: true },
-                        createdBy: { type: "string", format: "uuid", nullable: true },
-                        updatedBy: { type: "string", format: "uuid", nullable: true },
-                    },
-                },
-                Product: {
-                    allOf: [
-                        { $ref: "#/components/schemas/AuditEntity" },
-                        {
-                            type: "object",
-                            properties: {
-                                name: { type: "string" },
-                                code: { type: "string" },
-                                subDomain: { type: "string" },
-                                description: { type: "string", nullable: true },
-                                logo: { type: "string", nullable: true },
-                                status: { type: "string", enum: ["active", "inactive", "archived"] },
-                                isPublic: { type: "boolean" },
-                                settings: { type: "object", additionalProperties: true },
-                            },
-                        },
-                    ],
-                },
-                Module: {
-                    allOf: [
-                        { $ref: "#/components/schemas/AuditEntity" },
-                        {
-                            type: "object",
-                            properties: {
-                                name: { type: "string" },
-                                description: { type: "string", nullable: true },
-                                routeKey: { type: "string" },
-                                icon: { type: "string", nullable: true },
-                                status: { type: "string", enum: ["active", "inactive", "archived"] },
-                                sortOrder: { type: "integer" },
-                                settings: { type: "object", additionalProperties: true },
-                            },
-                        },
-                    ],
-                },
-                FeatureCatalog: {
-                    allOf: [
-                        { $ref: "#/components/schemas/AuditEntity" },
-                        {
-                            type: "object",
-                            properties: {
-                                name: { type: "string" },
-                                description: { type: "string", nullable: true },
-                                featureType: { type: "string", enum: ["boolean", "limit", "config", "action", "ui"] },
-                                features: { type: "object", additionalProperties: true },
-                                isSystem: { type: "boolean" },
-                                status: { type: "string", enum: ["active", "inactive", "archived"] },
-                            },
-                        },
-                    ],
-                },
-                ApiError: {
-                    type: "object",
-                    properties: {
-                        success: {
-                            type: "boolean",
-                            example: false,
-                        },
-                        statusCode: {
-                            type: "integer",
-                            example: 400,
-                        },
-                        error: {
-                            type: "object",
-                            properties: {
-                                code: {
-                                    type: "string",
-                                    example: "VALIDATION_ERROR",
-                                },
-                                message: {
-                                    type: "string",
-                                    example: "Invalid request data.",
-                                },
-                            },
-                        },
-                        timestamp: {
-                            type: "string",
-                            format: "date-time",
-                        },
-                        path: {
-                            type: "string",
-                            example: "/api/v1/products",
-                        },
-                    },
-                },
-            },
         },
     },
 
@@ -216,4 +105,208 @@ const swaggerOptions: swaggerJsdoc.Options = {
     ],
 };
 
-export const swaggerSpec = swaggerJsdoc(swaggerOptions);
+interface RouteLayer {
+    rawPath?: unknown;
+    handle?: unknown;
+    route?: {
+        path?: unknown;
+        methods?: unknown;
+    };
+}
+
+interface RouterStack {
+    stack?: unknown;
+}
+
+interface OpenApiSpec {
+    paths?: Record<string, Record<string, unknown>>;
+    servers?: Array<{ url: string; description?: string }>;
+    tags?: Array<{ name: string; description?: string }>;
+}
+
+const routeMethods = [
+    "get",
+    "post",
+    "put",
+    "patch",
+    "delete",
+    "options",
+    "head",
+] as const;
+
+function strings(value: unknown): string[] {
+    if (typeof value === "string") return [value];
+    if (Array.isArray(value)) {
+        return value.filter((item): item is string => typeof item === "string");
+    }
+    return [];
+}
+
+function routerLayers(value: unknown): RouteLayer[] {
+    if (
+        (typeof value !== "object" && typeof value !== "function") ||
+        value === null
+    ) {
+        return [];
+    }
+
+    const stack = (value as RouterStack).stack;
+    return Array.isArray(stack) ? stack as RouteLayer[] : [];
+}
+
+function joinPaths(prefix: string, segment: string): string {
+    const parts = `${prefix}/${segment}`.split("/").filter(Boolean);
+    return `/${parts.join("/")}`;
+}
+
+function openApiPath(pathname: string): string {
+    const versionedPath = pathname.replace(/:([A-Za-z0-9_]+)/g, "{$1}");
+    if (versionedPath === "/v1") return "/";
+    return versionedPath.startsWith("/v1/")
+        ? versionedPath.slice(3)
+        : versionedPath;
+}
+
+function routeTag(pathname: string): string {
+    const resource = pathname.split("/").filter(Boolean)[0] ?? "API";
+    return resource
+        .split("-")
+        .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+        .join(" ");
+}
+
+function collectRoutes(router: Router): Array<{ path: string; method: string }> {
+    const discovered: Array<{ path: string; method: string }> = [];
+
+    const visit = (current: unknown, prefix: string): void => {
+        for (const layer of routerLayers(current)) {
+            if (layer.route) {
+                const methods =
+                    typeof layer.route.methods === "object" &&
+                    layer.route.methods !== null
+                        ? layer.route.methods as Record<string, unknown>
+                        : {};
+
+                for (const routePath of strings(layer.route.path)) {
+                    for (const method of routeMethods) {
+                        if (methods[method]) {
+                            discovered.push({
+                                path: openApiPath(joinPaths(prefix, routePath)),
+                                method,
+                            });
+                        }
+                    }
+                }
+                continue;
+            }
+
+            for (const mountPath of strings(layer.rawPath)) {
+                visit(layer.handle, joinPaths(prefix, mountPath));
+            }
+        }
+    };
+
+    visit(router, "");
+    return discovered;
+}
+
+function createOperation(
+    method: string,
+    pathname: string,
+    tag: string,
+): Record<string, unknown> {
+    const pathParameters = [...pathname.matchAll(/\{([^}]+)\}/g)].map(
+        ([, name]) => ({
+            name,
+            in: "path",
+            required: true,
+            schema: {
+                type: "string",
+                ...(name.toLowerCase() === "id" ? { format: "uuid" } : {}),
+            },
+        }),
+    );
+    const isList = method === "get" && pathParameters.length === 0 && pathname !== "/health";
+    const parameters = [
+        ...pathParameters,
+        ...(isList
+            ? [
+                { $ref: "#/components/parameters/Page" },
+                { $ref: "#/components/parameters/Limit" },
+                { $ref: "#/components/parameters/Search" },
+                { $ref: "#/components/parameters/SortBy" },
+                { $ref: "#/components/parameters/SortOrder" },
+            ]
+            : []),
+    ];
+    const isMutation = ["post", "put", "patch"].includes(method);
+    const successCode = method === "post" ? "201" : "200";
+
+    return {
+        tags: [tag],
+        summary: `${method.toUpperCase()} ${pathname}`,
+        operationId: `${method}_${pathname}`.replace(/[^A-Za-z0-9]+/g, "_"),
+        ...(parameters.length > 0 ? { parameters } : {}),
+        ...(isMutation
+            ? {
+                requestBody: {
+                    required: true,
+                    content: {
+                        "application/json": {
+                            schema: {
+                                type: "object",
+                                additionalProperties: true,
+                            },
+                        },
+                    },
+                },
+            }
+            : {}),
+        responses: {
+            [successCode]: {
+                description: method === "post" ? "Resource created" : "Request succeeded",
+            },
+            "400": { description: "The request is invalid" },
+            ...(pathParameters.length > 0
+                ? { "404": { description: "The resource was not found" } }
+                : {}),
+        },
+    };
+}
+
+export function createSwaggerSpec(
+    router: Router = apiRouter,
+    serverUrl?: string,
+) {
+    const spec = swaggerJsdoc(swaggerOptions) as OpenApiSpec;
+    const paths = spec.paths ?? {};
+    const tags = spec.tags ?? [];
+
+    if (serverUrl) {
+        spec.servers = [{ url: serverUrl, description: "Current server" }];
+    }
+
+    for (const { path: pathname, method } of collectRoutes(router)) {
+        const tag = routeTag(pathname);
+        const pathItem = paths[pathname] ?? {};
+        const currentOperation = pathItem[method];
+
+        pathItem[method] = {
+            ...createOperation(method, pathname, tag),
+            ...(typeof currentOperation === "object" && currentOperation !== null
+                ? currentOperation
+                : {}),
+        };
+        paths[pathname] = pathItem;
+
+        if (!tags.some((item) => item.name === tag)) {
+            tags.push({ name: tag });
+        }
+    }
+
+    spec.paths = paths;
+    spec.tags = tags;
+    return spec;
+}
+
+export const swaggerSpec = createSwaggerSpec();
