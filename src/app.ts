@@ -4,9 +4,11 @@ import { notFoundMiddleware } from "./common/middlewares/not-found.middlewares.j
 import { errorHandler } from "./common/errors/error-handler.errors.js";
 import { requestMetaMiddleware } from "./common/middlewares/request-meta.middlewares.js";
 import swaggerRouter from "./features/routes/swagger.routes.js"
+import envConfigurations from "./configs/env.configs.js";
 
 const app = express();
 
+app.set("trust proxy", envConfigurations.TRUST_PROXY === "true");
 app.use(express.json({ limit: "256kb" }));
 app.use(requestMetaMiddleware);
 app.use("/api/v1",swaggerRouter)
