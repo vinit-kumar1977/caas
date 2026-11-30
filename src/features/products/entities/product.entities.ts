@@ -13,6 +13,7 @@ import { Plan } from "../../plans/entities/plan.entities.js";
 import { ProductModule } from "./product-module.entities.js";
 import { ProductStatus } from "../enums/product-status.enums.js";
 import { enumCheck } from "../../../common/utils/enum-check.utils.js";
+import { TenantProduct } from "../../tenants/entities/tenant-product.entities.js";
 
 @Entity({ name: "products" })
 @Index("UQ_PRODUCTS_CODE", ["code"], { unique: true })
@@ -81,6 +82,9 @@ export class Product extends AuditEntity {
 
     @OneToMany(() => ProductModule, (item) => item.module)
     productModules: Relation<ProductModule[]>;
+
+    @OneToMany(() => TenantProduct, (item) => item.product)
+    tenantProducts: Relation<TenantProduct[]>;
 
     @OneToMany(() => Plan, (item) => item.product)
     plans: Relation<Plan[]>;

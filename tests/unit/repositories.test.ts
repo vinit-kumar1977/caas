@@ -8,6 +8,8 @@ import { Product } from "../../src/features/products/entities/product.entities.j
 import { ProductModule } from "../../src/features/products/entities/product-module.entities.js";
 import { ProductModuleRepository } from "../../src/features/products/repositories/product-module.repositories.js";
 import { ProductRepository } from "../../src/features/products/repositories/product.repositories.js";
+import { TenantProduct } from "../../src/features/tenants/entities/tenant-product.entities.js";
+import { TenantRepository } from "../../src/features/tenants/repositories/tenant.repositories.js";
 import type { FullQueryInterface } from "../../src/common/schemas/query.schemas.js";
 
 const mocks = vi.hoisted(() => ({
@@ -26,6 +28,8 @@ function createRepositoryMock() {
     andWhere: vi.fn().mockReturnThis(),
     innerJoinAndSelect: vi.fn().mockReturnThis(),
     leftJoinAndSelect: vi.fn().mockReturnThis(),
+    innerJoin: vi.fn().mockReturnThis(),
+    distinct: vi.fn().mockReturnThis(),
     select: vi.fn().mockReturnThis(),
     orderBy: vi.fn().mockReturnThis(),
     addOrderBy: vi.fn().mockReturnThis(),
@@ -309,5 +313,46 @@ describe("ProductModuleRepository", () => {
     expect(store.queryBuilder.orderBy).toHaveBeenCalledWith("pm.sortOrder", "ASC");
     expect(store.queryBuilder.addOrderBy).toHaveBeenCalledWith("pm.createdAt", "ASC");
     expect(store.queryBuilder.getMany).toHaveBeenCalled();
+  });
+});
+
+describe("TenantRepository", () => {
+  let store: ReturnType<typeof createRepositoryMock>;
+  let repository: TenantRepository;
+
+  beforeEach(() => {
+    store = createRepositoryMock();
+    mocks.getRepository.mockReturnValue(store.repository);
+    repository = new TenantRepository();
+  });
+
+  it("filters tenant lists by associated product IDs", async () => {
+    const query: FullQueryInterface = {
+      sortBy: "subDomain",
+      sortOrder: "ASC",
+      filters: [{
+        field: "product_id",
+        operator: "equals",
+        value: "product-1",
+      }],
+    };
+
+    await repository.findAllTenants(query);
+    await repository.findAllTenantsList(query);
+
+    expect(store.queryBuilder.innerJoin).toHaveBeenCalledWith(
+      TenantProduct,
+      "tp",
+      "tp.tenant_id = p.id",
+    );
+    expect(store.queryBuilder.distinct).toHaveBeenCalledWith(true);
+    expect(store.queryBuilder.andWhere).toHaveBeenCalledWith(
+      "tp.product_id = :filter_0",
+      { filter_0: "product-1" },
+    );
+    expect(store.queryBuilder.orderBy).toHaveBeenCalledWith("p.subDomain", "ASC");
+    expect(store.queryBuilder.select).toHaveBeenCalledWith([
+      "p.id", "p.name", "p.code", "p.logo",
+    ]);
   });
 });

@@ -1,4 +1,4 @@
-import { DeepPartial, IsNull, Not, Repository } from "typeorm";
+import { DeepPartial, In, IsNull, Not, Repository } from "typeorm";
 import { Product } from "../entities/product.entities.js";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
 import { FullQueryInterface } from "../../../common/schemas/query.schemas.js";
@@ -25,6 +25,10 @@ export class ProductRepository {
 
   findProductById(id: string) {
     return this.getRepo().findOneBy({ id, deletedAt: IsNull() });
+  }
+
+  findProductByIds(ids: string[]) {
+    return this.getRepo().findBy({ id: In(ids), deletedAt: IsNull() ,status:"active"});
   }
 
   async findAllProducts(query: FullQueryInterface) {
