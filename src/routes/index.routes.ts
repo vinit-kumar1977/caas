@@ -17,7 +17,6 @@ const healthHandler = (_req: Request, res: Response) => {
 };
 
 router.get("/health", healthHandler);
-router.get("/v1/health", healthHandler);
 router.use("/v1", [mainRoutes,swaggerRouter]);
 
 export default router;
