@@ -15,7 +15,7 @@ swaggerRouter.use(
     swaggerUi.setup(swaggerSpec, {
         explorer: true,
         swaggerOptions: {
-            persistAuthorization: false,
+            persistAuthorization: true,
         },
         customSiteTitle: "CAAS API Documentation",
     })

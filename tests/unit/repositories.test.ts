@@ -8,6 +8,7 @@ import { Product } from "../../src/features/products/entities/product.entities.j
 import { ProductModule } from "../../src/features/products/entities/product-module.entities.js";
 import { ProductModuleRepository } from "../../src/features/products/repositories/product-module.repositories.js";
 import { ProductRepository } from "../../src/features/products/repositories/product.repositories.js";
+import type { FullQueryInterface } from "../../src/common/schemas/query.schemas.js";
 
 const mocks = vi.hoisted(() => ({
   getRepository: vi.fn(),
@@ -100,6 +101,22 @@ describe("ProductRepository", () => {
     expect(store.repository.softDelete).toHaveBeenCalledWith("product-1");
     expect(repository.createQueryBuilder("custom")).toBe(store.queryBuilder);
   });
+
+  it("propagates invalid search fields from product list queries", async () => {
+    const query: FullQueryInterface = {
+      search: "term",
+      searchField: "secret",
+    };
+
+    await expect(repository.findAllProducts(query)).rejects.toMatchObject({
+      statusCode: 400,
+      message: 'Search field "secret" is not allowed.',
+    });
+    await expect(repository.findAllProductsList(query)).rejects.toMatchObject({
+      statusCode: 400,
+      message: 'Search field "secret" is not allowed.',
+    });
+  });
 });
 
 describe("ModuleRepository", () => {
@@ -150,6 +167,22 @@ describe("ModuleRepository", () => {
     await repository.delete("module-1");
     expect(store.repository.save).toHaveBeenCalledWith(module);
     expect(store.repository.softDelete).toHaveBeenCalledWith("module-1");
+  });
+
+  it("propagates invalid search fields from module list queries", async () => {
+    const query: FullQueryInterface = {
+      search: "term",
+      searchField: "secret",
+    };
+
+    await expect(repository.findAllModules(query)).rejects.toMatchObject({
+      statusCode: 400,
+      message: 'Search field "secret" is not allowed.',
+    });
+    await expect(repository.findAllModulesList(query)).rejects.toMatchObject({
+      statusCode: 400,
+      message: 'Search field "secret" is not allowed.',
+    });
   });
 
   it("creates, reads, saves, and removes module-feature links", async () => {
