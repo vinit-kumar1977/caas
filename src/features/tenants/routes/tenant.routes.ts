@@ -4,6 +4,7 @@ import { createTenantContainer } from "../containers/tenant.containers.js";
 import { validateRequest } from "../../../common/middlewares/validations/index.js";
 import { createTenantSchema, updateTenantSchema } from "../validations/tenant.validations.js";
 import tenantProductRoutes from "./tenant-product.routes.js";
+
 const routes = Router();
 
 const {controller} = createTenantContainer();
