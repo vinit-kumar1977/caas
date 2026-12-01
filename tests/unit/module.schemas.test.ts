@@ -9,9 +9,17 @@ describe("Module request schemas", () => {
   it("accepts a valid module", () => {
     expect(ajv.validate(createModuleSchema, {
       name: "Billing",
+      code: "billing",
       routeKey: "billing/subscriptions",
       settings: { currencies: ["USD"] },
     })).toBe(true);
+  });
+
+  it("requires a module code", () => {
+    expect(ajv.validate(createModuleSchema, {
+      name: "Billing",
+      routeKey: "billing",
+    })).toBe(false);
   });
 
   it("rejects invalid route keys and extra properties", () => {
@@ -25,5 +33,6 @@ describe("Module request schemas", () => {
   it("requires at least one update field", () => {
     expect(ajv.validate(updateModuleSchema, {})).toBe(false);
     expect(ajv.validate(updateModuleSchema, { name: "Updated Billing" })).toBe(true);
+    expect(ajv.validate(updateModuleSchema, { code: "updated_billing" })).toBe(true);
   });
 });

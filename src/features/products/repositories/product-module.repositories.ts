@@ -35,7 +35,7 @@ export class ProductModuleRepository {
     return this.getRepo()
       .createQueryBuilder("pm")
       .innerJoinAndSelect("pm.product","product","product.deletedAt IS NULL")
-      .innerJoinAndSelect("pm.module","module","module.deletedAt IS NULL AND module.status = :status",{ status: "active" })
+      .innerJoinAndSelect("pm.module","module","module.deletedAt IS NULL")
       .select(["pm.id","pm.sortOrder","product.id","product.name","module.id","module.name",])
       .where("pm.product_id = :productId", { productId })
       .orderBy("pm.sortOrder", "ASC")

@@ -13,14 +13,14 @@ export class TenantProductRepository {
       return this.getRepo().create(productModule);
     }
   
-    save(data: Pick<TenantProduct, "product_id" | "tenant_id" >[]): Promise<InsertResult> {
+    save(data: Pick<TenantProduct, "productId" | "tenantId" >[]): Promise<InsertResult> {
       return this.getRepo().insert(data);
     }
 
   findProductsByTenantId(tenantId: string): Promise<TenantProduct[]> {
     return this.getRepo().find({
       where: {
-        tenant_id: tenantId,
+        tenantId: tenantId,
       },
     });
   }
@@ -36,7 +36,7 @@ async getProductByTenantId(tenantId: string): Promise<TenantProduct[]> {
   }
 
   async deleteProductsByTenantId(tenantId: string): Promise<void> {
-    this.getRepo().delete({ tenant_id: tenantId });
+    this.getRepo().delete({ tenantId: tenantId });
   }
 
 }

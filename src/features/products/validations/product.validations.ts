@@ -43,13 +43,13 @@ const productProperties = {
     code: {
         type: "string",
         minLength: 3,
-        maxLength: 50,
+        maxLength: 30,
         pattern: "^[a-z][a-z0-9_]{2,49}$",
     },
     subDomain: {
         type: "string",
         minLength: 3,
-        maxLength: 100,
+        maxLength: 50,
         pattern: "^[a-z0-9]([a-z0-9-]{1,98}[a-z0-9])?$",
     },
 

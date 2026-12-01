@@ -20,11 +20,14 @@ export class ModuleService {
       return await AppDataSource.transaction(async () => {
         const existingModuleRouteKey = await this.repo.findModuleByRouteKey(moduleData.routeKey);
         if (existingModuleRouteKey) throw new AppError("Route key already exists.", 409);
+        const existingModuleCode = await this.repo.findModuleByCode(moduleData.code);
+        if(existingModuleCode) throw new AppError("Code already Exist.",409)
         if (moduleData.status) validateEnum(moduleData.status, ModuleStatus, "status");
 
         const module = await this.repo.create(
           {
             name: moduleData.name,
+            code:moduleData.code,
             description: moduleData.description ?? null,
             icon: moduleData.icon,
             status: moduleData.status,
@@ -70,6 +73,11 @@ export class ModuleService {
       return await AppDataSource.transaction(async () => {
         const module = await this.repo.findModuleById(id);
         if (!module) throw new AppError("Module not found.", 409);
+        if (moduleData.code !== undefined) {
+          const moduleCode = await this.repo.findModuleByCodeExcludeId(moduleData.code, id);
+          if (moduleCode) throw new AppError("Module Code already exist", 409);
+          module.code = moduleData.code;
+        }
         if (moduleData.status) validateEnum(moduleData.status, ModuleStatus, "status");
         if (moduleData.routeKey !== undefined) {
           const existingModule = await this.repo.findModuleByRouteKeyExcludeId(moduleData.routeKey, id);

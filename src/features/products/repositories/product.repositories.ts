@@ -4,6 +4,7 @@ import { AppDataSource } from "../../../infrastructures/database/data-source.dat
 import { FullQueryInterface } from "../../../common/schemas/query.schemas.js";
 import { applySearchSortFilters, paginateQuery } from "../../../common/utils/query.utils.js";
 import { PRODUCT_QUERY_POLICY } from "../configs/product.configs.js";
+import { ProductStatus } from "../enums/product-status.enums.js";
 
 export class ProductRepository {
 
@@ -28,7 +29,7 @@ export class ProductRepository {
   }
 
   findProductByIds(ids: string[]) {
-    return this.getRepo().findBy({ id: In(ids), deletedAt: IsNull() ,status:"active"});
+    return this.getRepo().findBy({ id: In(ids), deletedAt: IsNull() ,status:ProductStatus.ACTIVE});
   }
 
   async findAllProducts(query: FullQueryInterface) {
@@ -54,7 +55,7 @@ export class ProductRepository {
     const qb = repository
       .createQueryBuilder("p")
       .where("p.deletedAt IS NULL")
-      .andWhere("p.status = :status", { status: "active" })
+      .andWhere("p.status = :status", { status: ProductStatus.ACTIVE })
       .select(["p.id","p.name","p.code","p.logo"])
     await applySearchSortFilters(
       qb,
