@@ -6,6 +6,7 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  Relation,
 } from "typeorm";
 
 import { User } from "./user.entities.js";
@@ -40,7 +41,7 @@ export class UserSession extends TimestampEntity {
     onDelete: "SET NULL",
   })
   @JoinColumn({ name: "device_id",referencedColumnName: "id"})
-  device: UserDevice;
+  device: Relation<UserDevice>;
   
   @Column({
     name: "auth_methods",

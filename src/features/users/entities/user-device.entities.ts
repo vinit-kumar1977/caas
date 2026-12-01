@@ -7,6 +7,7 @@ import {
   Index,
   JoinColumn,
   ManyToOne,
+  Relation,
 } from "typeorm";
 
 import { User } from "./user.entities.js";
@@ -35,7 +36,7 @@ export class UserDevice extends TimestampEntity {
 
   @ManyToOne(() => User, { onDelete: "CASCADE" })
   @JoinColumn({ name: "user_id" ,referencedColumnName: "id", foreignKeyConstraintName: "FK_DEVICES_USER",})
-  user: User;
+  user: Relation<User>;
 
   /* SHA-256 hash of a normalized fingerprint, never the raw fingerprint. */
   @Column({
