@@ -6,6 +6,7 @@ import {
     Index,
     JoinColumn,
     ManyToOne,
+    Relation,
 } from "typeorm";
 
 import { enumCheck } from "../../../common/utils/enum-check.utils.js";
@@ -38,7 +39,7 @@ export class VerificationToken extends TimestampEntity {
         referencedColumnName: "id",
         foreignKeyConstraintName: "FK_VERIFICATION_TOKENS_USER",
     })
-    user: User;
+    user: Relation<User>;
 
     @Column({
         type: "citext",

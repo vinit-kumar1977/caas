@@ -6,6 +6,7 @@ import {
     Index,
     JoinColumn,
     ManyToOne,
+    Relation,
 } from "typeorm";
 
 import { TimestampEntity } from "../../../common/entities/time-stamp.entities.js";
@@ -43,7 +44,7 @@ export class RefreshToken extends TimestampEntity {
         referencedColumnName: "id",
         foreignKeyConstraintName: "FK_REFRESH_TOKENS_SESSION",
     })
-    session: UserSession;
+    session: Relation<UserSession>;
 
     @Column({
         name: "family_id",
