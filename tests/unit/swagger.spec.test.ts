@@ -30,6 +30,10 @@ describe("Swagger specification", () => {
             "/products/list",
             "/products/{id}",
             "/products/{id}/modules",
+            "/tenants",
+            "/tenants/list",
+            "/tenants/{id}",
+            "/tenants/{id}/products",
         ]);
         expect(spec.components?.securitySchemes).toHaveProperty("bearerAuth");
     });

@@ -343,16 +343,16 @@ describe("TenantRepository", () => {
     expect(store.queryBuilder.innerJoin).toHaveBeenCalledWith(
       TenantProduct,
       "tp",
-      "tp.tenant_id = p.id",
+      "tp.tenant_id = t.id",
     );
     expect(store.queryBuilder.distinct).toHaveBeenCalledWith(true);
     expect(store.queryBuilder.andWhere).toHaveBeenCalledWith(
       "tp.product_id = :filter_0",
       { filter_0: "product-1" },
     );
-    expect(store.queryBuilder.orderBy).toHaveBeenCalledWith("p.subDomain", "ASC");
+    expect(store.queryBuilder.orderBy).toHaveBeenCalledWith("t.subDomain", "ASC");
     expect(store.queryBuilder.select).toHaveBeenCalledWith([
-      "p.id", "p.name", "p.code", "p.logo",
+      "t.id", "t.name", "t.code",
     ]);
   });
 });
