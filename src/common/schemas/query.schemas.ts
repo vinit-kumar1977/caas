@@ -83,6 +83,7 @@ export type FullQueryInterface =
 export interface QueryFieldPolicy {
     operators: FilterOperator[];
     type: "string" | "number" | "date" | "boolean";
+    column?: string;
 }
 
 export interface EntityQueryPolicy {

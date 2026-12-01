@@ -147,7 +147,8 @@ function applyFilter<T extends ObjectLiteral>(
     index: number,
     fieldPolicy: QueryFieldPolicy,
 ): void {
-    const column = `${alias}.${filter.field}`;
+    const column =
+        fieldPolicy.column ?? `${alias}.${filter.field}`;
     const parameter = `filter_${index}`;
 
     switch (filter.operator) {

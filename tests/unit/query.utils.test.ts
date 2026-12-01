@@ -223,6 +223,34 @@ describe("applySearchSortFilters", () => {
     expect(dateBounds.filter_0_end).toBeInstanceOf(Date);
   });
 
+  it("uses a policy-defined column for related-field filters", async () => {
+    const { methods, queryBuilder } = createBuilder();
+    const relatedFieldPolicy: EntityQueryPolicy = {
+      ...policy,
+      filterableFields: {
+        ...policy.filterableFields,
+        product_id: {
+          column: "tp.product_id",
+          type: "string",
+          operators: ["equals"],
+        },
+      },
+    };
+
+    await applySearchSortFilters(queryBuilder, "t", {
+      filters: [{
+        field: "product_id",
+        operator: "equals",
+        value: "product-1",
+      }],
+    }, relatedFieldPolicy);
+
+    expect(methods.andWhere).toHaveBeenCalledWith(
+      "tp.product_id = :filter_0",
+      { filter_0: "product-1" },
+    );
+  });
+
   it("applies IN and NOT IN lists and rejects empty lists", async () => {
     const inQuery = createBuilder();
     await applySearchSortFilters(inQuery.queryBuilder, "p", {
