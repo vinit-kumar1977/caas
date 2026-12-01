@@ -14,3 +14,19 @@ export enum TenantStatus {
   SUSPENDED = "suspended",
   ARCHIVED = "archived",
 }
+
+export enum TenantProductStatus {
+  ACTIVE = "active",
+  INACTIVE = "inactive",
+}
+
+export enum TenantEntitlementOverrideType {
+  GRANT = "GRANT",
+  DENY = "DENY",
+  CONFIGURE = "CONFIGURE",
+}
+
+export enum TenantEntitlementOverrideStatus {
+  ACTIVE = "ACTIVE",
+  REVOKED = "REVOKED",
+}

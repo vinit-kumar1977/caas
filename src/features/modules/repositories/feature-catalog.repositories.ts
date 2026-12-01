@@ -4,6 +4,7 @@ import { FullQueryInterface } from "../../../common/schemas/query.schemas.js";
 import { applySearchSortFilters, paginateQuery } from "../../../common/utils/query.utils.js";
 import { FeatureCatalog } from "../entities/feature-catalog.entities.js";
 import { FEATURE_CATALOG_QUERY_POLICY } from "../configs/feature-catalog.configs.js";
+import { FeatureCatalogStatus } from "../enums/module.enums.js";
 
 export class FeatureCatalogRepository {
 
@@ -46,7 +47,7 @@ export class FeatureCatalogRepository {
         const qb = repository
             .createQueryBuilder("fc")
             .where("fc.deletedAt IS NULL")
-            .andWhere("fc.status = :status", { status: "active" })
+            .andWhere("fc.status = :status", { status: FeatureCatalogStatus.ACTIVE })
             .select(["fc.id", "fc.name", "fc.featureType", "fc.features"]);
         await applySearchSortFilters(
             qb,
@@ -77,7 +78,7 @@ export class FeatureCatalogRepository {
         return await this.getRepo().createQueryBuilder("fc")
             .where("fc.id IN (:...featureIds)", { featureIds })
             .andWhere("fc.deletedAt IS NULL")
-            .andWhere("fc.status = :status", { status: "active" })
+            .andWhere("fc.status = :status", { status: FeatureCatalogStatus.ACTIVE })
             .getMany();
     }
 }

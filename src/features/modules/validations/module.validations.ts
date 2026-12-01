@@ -14,6 +14,7 @@ export interface ModuleSettingsInterface {
 
 export interface ICreateModule {
     name: string;
+    code:string;
     description?: string | null;
     routeKey: string;
     icon?: string | null;
@@ -24,6 +25,7 @@ export interface ICreateModule {
 
 export interface IUpdateModule {
     name: string;
+    code:string;
     description?: string | null;
     routeKey?: string;
     icon?: string | null;
@@ -57,6 +59,7 @@ export const moduleFeatureSchema: AnySchema = {
 const settingsSchema = {
     type: "object",
     maxJsonBytes: 65536,
+    maxProperties: 100,
     additionalProperties: true,
 } as const;
 
@@ -67,6 +70,12 @@ const moduleProperties = {
         maxLength: 150,
         pattern: "^(?=.*\\S)[^\\u0000-\\u001F\\u007F]+$",
     },
+    code: {
+            type: "string",
+            minLength: 3,
+            maxLength: 100,
+            pattern: "^[a-z][a-z0-9_]{2,99}$",
+        },
 
     description: {
         type: ["string", "null"],
@@ -95,7 +104,7 @@ const moduleProperties = {
     sortOrder: {
         type: "integer",
         minimum: 0,
-        maximum: 2147483647,
+        maximum: 1000000,
     },
 
     settings: settingsSchema,

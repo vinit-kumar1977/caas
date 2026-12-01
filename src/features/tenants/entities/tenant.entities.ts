@@ -10,11 +10,12 @@ import { TenantProduct } from "./tenant-product.entities.js";
 @Index("UQ_TENANTS_CODE", ["code"], { unique: true })
 @Index("UQ_TENANTS_SUB_DOMAIN", ["subDomain"], { unique: true })
 @Index("IDX_TENANTS_STATUS", ["status"])
-@Check("CK_TENANTS_CODE", `"code" ~ '^[A-Z][A-Z0-9_]{1,49}$'`)
-@Check("CK_TENANTS_NAME", `"name" = BTRIM("name") AND LENGTH("name") >= 2`)
-@Check("CK_TENANTS_SUB_DOMAIN", `"sub_domain" ~ '^[a-z0-9]([a-z0-9-]{0,98}[a-z0-9])?$'`)
+@Check("CK_TENANTS_CODE",`"code" ~ '^[A-Z][A-Z0-9_]{1,29}$'`,)
+@Check("CK_TENANTS_NAME",`"name" = BTRIM("name") AND LENGTH("name") BETWEEN 2 AND 100`,)
+@Check("CK_TENANTS_SUB_DOMAIN",`"sub_domain" = LOWER(BTRIM("sub_domain")) AND "sub_domain" ~ '^[a-z0-9]([a-z0-9-]{0,28}[a-z0-9])?$'`,)
 @Check("CK_TENANTS_STATUS", `"status" IN (${enumCheck(TenantStatus)})`)
 @Check("CK_TENANTS_SETTINGS", `JSONB_TYPEOF("settings") = 'object'`)
+@Check("CK_TENANTS_SETTINGS_SIZE",`OCTET_LENGTH("settings"::TEXT) <= 16384`,)
 
 export class Tenant extends AuditEntity {
 
@@ -27,21 +28,21 @@ export class Tenant extends AuditEntity {
 
   @Column({
     type: "varchar",
-    length: 150,
+    length: 100,
   })
   name: string;
 
   @Column({
     name: "sub_domain",
     type: "varchar",
-    length: 100,
+    length: 50,
   })
   subDomain: string;
 
   @Column({
     type: "varchar",
     length: 30,
-    default: "active",
+    default: TenantStatus.ACTIVE,
   })
   status: string;
 

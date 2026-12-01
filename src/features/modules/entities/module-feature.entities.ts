@@ -19,26 +19,32 @@ import { enumCheck } from "../../../common/utils/enum-check.utils.js";
 @Unique("UQ_MODULE_FEATURE_MODULE_FEATURE", ["moduleId", "featureId"])
 @Index("IDX_MODULE_FEATURE_MODULE_STATUS", ["moduleId", "status"])
 @Index("IDX_MODULE_FEATURE_FEATURE", ["featureId"])
-@Check("CK_MODULE_FEATURE_STATUS",`"status" IN (${enumCheck(ModuleFeatureStatus)})`,)
+@Check("CK_MODULE_FEATURE_STATUS", `"status" IN (${enumCheck(ModuleFeatureStatus)})`,)
 
 export class ModuleFeature extends AuditEntity {
     @Column({ type: "uuid", name: "module_id" })
     moduleId: string;
 
-    @ManyToOne(() => Module, (module) => module.moduleFeatures)
+    @ManyToOne(() => Module, (module) => module.moduleFeatures, {
+        onDelete: "RESTRICT",
+        onUpdate: "CASCADE",
+    })
     @JoinColumn({ name: "module_id", referencedColumnName: "id" })
     module: Relation<Module>;
 
     @Column({ type: "uuid", name: "feature_id" })
     featureId: string;
 
-    @ManyToOne(() => FeatureCatalog, (feature) => feature.moduleFeatures)
+    @ManyToOne(() => FeatureCatalog, (feature) => feature.moduleFeatures, {
+        onDelete: "RESTRICT",
+        onUpdate: "CASCADE",
+    })
     @JoinColumn({ name: "feature_id", referencedColumnName: "id" })
     feature: Relation<FeatureCatalog>;
 
     @Column({
         type: "varchar",
-        default: "active",
+        default: ModuleFeatureStatus.ACTIVE,
     })
     status: string;
 }

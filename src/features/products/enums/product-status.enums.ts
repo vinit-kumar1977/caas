@@ -6,3 +6,8 @@ export enum ProductStatus {
     SUSPENDED = "suspended",
     ARCHIVED = "archived",
 }
+
+export enum ProductModuleStatus {
+    ACTIVE = "active",
+    INACTIVE = "inactive"
+}
