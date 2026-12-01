@@ -12,7 +12,7 @@ function joinTenantProductsForFilter(
   query: FullQueryInterface,
 ): void {
   if (query.filters?.some(({ field }) => field === "product_id")) {
-    qb.innerJoin(TenantProduct, "tp", "tp.tenant_id = p.id")
+    qb.innerJoin(TenantProduct, "tp", "tp.tenant_id = t.id")
       .distinct(true);
   }
 }
