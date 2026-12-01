@@ -13,7 +13,7 @@ import { enumCheck } from "../../../common/utils/enum-check.utils.js";
 import { UserStatus } from "../enums/user.enums.js";
 import { VerificationToken } from "./verification-token.entities.js";
 import { UserSession } from "./session.entities.js";
-import { UserDevice } from "./device.entities.js";
+import { UserDevice } from "./user-device.entities.js";
 
 @Entity("users")
 

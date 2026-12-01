@@ -9,7 +9,7 @@ import {
   ManyToOne,
 } from "typeorm";
 
-import { User } from "../../users/entities/user.entities.js";
+import { User } from "./user.entities.js";
 import { TimestampEntity } from "../../../common/entities/time-stamp.entities.js";
 
 @Entity("devices")
