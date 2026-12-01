@@ -9,7 +9,7 @@ import {
 } from "typeorm";
 
 import { User } from "./user.entities.js";
-import { Device } from "./device.entities.js";
+import { UserDevice } from "./user-device.entities.js";
 import { AuthMethod, SessionRevokeReason } from "../enums/user.enums.js";
 import { TimestampEntity } from "../../../common/entities/time-stamp.entities.js";
 
@@ -35,12 +35,12 @@ export class UserSession extends TimestampEntity {
   @Column({ name: "device_id", type: "uuid", nullable: true })
   deviceId: string | null;
 
-  @ManyToOne(() => Device, {
+  @ManyToOne(() => UserDevice, {
     nullable: true,
     onDelete: "SET NULL",
   })
   @JoinColumn({ name: "device_id",referencedColumnName: "id"})
-  device: Device;
+  device: UserDevice;
   
   @Column({
     name: "auth_methods",
