@@ -114,7 +114,7 @@ const moduleProperties = {
 export const createModuleSchema: AnySchema = {
     type: "object",
     additionalProperties: false,
-    required: ["name", "routeKey"],
+    required: ["name", "code", "routeKey"],
     properties: moduleProperties,
 };
 
@@ -124,6 +124,7 @@ export const updateModuleSchema: AnySchema = {
     minProperties: 1,
     properties: {
         name: moduleProperties.name,
+        code: moduleProperties.code,
         description: moduleProperties.description,
         icon: moduleProperties.icon,
         status: moduleProperties.status,

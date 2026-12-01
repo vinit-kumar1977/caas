@@ -11,7 +11,7 @@ describe("Feature catalog request schemas", () => {
 
         expect(validate({
             name: "Audit log",
-            featureType: "boolean",
+            featureType: "access",
             features: { retention: { days: 90 }, enabled: true },
         })).toBe(true);
     });
@@ -31,7 +31,7 @@ describe("Feature catalog request schemas", () => {
 
         expect(validate({
             name: "Audit log",
-            featureType: "boolean",
+            featureType: "access",
             features: { options: { constructor: "blocked" } },
         })).toBe(false);
     });
@@ -46,7 +46,7 @@ describe("Feature catalog request schemas", () => {
 
         expect(validate({
             name: "Audit log",
-            featureType: "boolean",
+            featureType: "access",
             features: { nested: nestedValue },
         })).toBe(false);
 
@@ -59,7 +59,7 @@ describe("Feature catalog request schemas", () => {
 
         expect(validate({
             name: "Audit log",
-            featureType: "boolean",
+            featureType: "access",
             features: oversizedFeatures,
         })).toBe(false);
     });

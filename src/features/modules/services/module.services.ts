@@ -73,8 +73,11 @@ export class ModuleService {
       return await AppDataSource.transaction(async () => {
         const module = await this.repo.findModuleById(id);
         if (!module) throw new AppError("Module not found.", 409);
-        const moduleCode = await this.repo.findModuleByCodeExcludeId(moduleData.code,id);
-        if(moduleCode) throw new AppError("Module Code already exist",409);
+        if (moduleData.code !== undefined) {
+          const moduleCode = await this.repo.findModuleByCodeExcludeId(moduleData.code, id);
+          if (moduleCode) throw new AppError("Module Code already exist", 409);
+          module.code = moduleData.code;
+        }
         if (moduleData.status) validateEnum(moduleData.status, ModuleStatus, "status");
         if (moduleData.routeKey !== undefined) {
           const existingModule = await this.repo.findModuleByRouteKeyExcludeId(moduleData.routeKey, id);

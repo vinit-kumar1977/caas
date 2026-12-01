@@ -20,6 +20,8 @@ describe("ModuleService", () => {
   let repository: {
     findModuleByRouteKey: ReturnType<typeof vi.fn>;
     findModuleByRouteKeyExcludeId: ReturnType<typeof vi.fn>;
+    findModuleByCode: ReturnType<typeof vi.fn>;
+    findModuleByCodeExcludeId: ReturnType<typeof vi.fn>;
     findModuleById: ReturnType<typeof vi.fn>;
     findAllModules: ReturnType<typeof vi.fn>;
     findAllModulesList: ReturnType<typeof vi.fn>;
@@ -42,6 +44,8 @@ describe("ModuleService", () => {
     repository = {
       findModuleByRouteKey: vi.fn().mockResolvedValue(null),
       findModuleByRouteKeyExcludeId: vi.fn().mockResolvedValue(null),
+      findModuleByCode: vi.fn().mockResolvedValue(null),
+      findModuleByCodeExcludeId: vi.fn().mockResolvedValue(null),
       findModuleById: vi.fn(),
       findAllModules: vi.fn(),
       findAllModulesList: vi.fn(),
@@ -72,6 +76,7 @@ describe("ModuleService", () => {
     const service = createService();
     const data = {
       name: "Billing",
+      code: "billing",
       routeKey: "billing",
       description: null,
       status: ModuleStatus.ACTIVE,
@@ -82,6 +87,7 @@ describe("ModuleService", () => {
     expect(repository.findModuleByRouteKey).toHaveBeenCalledWith("billing");
     expect(repository.create).toHaveBeenCalledWith(expect.objectContaining({
       name: "Billing",
+      code: "billing",
       description: null,
       routeKey: "billing",
     }));
@@ -91,12 +97,17 @@ describe("ModuleService", () => {
   it("rejects duplicate route keys and invalid statuses", async () => {
     const service = createService();
     repository.findModuleByRouteKey.mockResolvedValue(new Module());
-    await expect(service.createModule({ name: "Billing", routeKey: "billing" }))
+    await expect(service.createModule({
+      name: "Billing",
+      code: "billing",
+      routeKey: "billing",
+    }))
       .rejects.toMatchObject({ statusCode: 409 });
 
     repository.findModuleByRouteKey.mockResolvedValue(null);
     await expect(service.createModule({
       name: "Billing",
+      code: "billing",
       routeKey: "billing",
       status: "invalid" as ModuleStatus,
     })).rejects.toBeInstanceOf(AppError);
@@ -140,6 +151,7 @@ describe("ModuleService", () => {
 
     await service.update({
       name: "Updated",
+      code: "updated_billing",
       routeKey: "updated",
       description: null,
       icon: null,
@@ -150,6 +162,7 @@ describe("ModuleService", () => {
 
     expect(module).toMatchObject({
       name: "Updated",
+      code: "updated_billing",
       routeKey: "updated",
       description: null,
       icon: null,
@@ -158,6 +171,10 @@ describe("ModuleService", () => {
       settings: {},
     });
     expect(repository.save).toHaveBeenCalledWith(module);
+    expect(repository.findModuleByCodeExcludeId).toHaveBeenCalledWith(
+      "updated_billing",
+      "module-1",
+    );
   });
 
   it("rejects updates with missing modules or invalid statuses", async () => {
@@ -172,6 +189,7 @@ describe("ModuleService", () => {
 
     await expect(service.update({ routeKey: "billing" }, "module-1"))
       .resolves.toBeDefined();
+    expect(repository.findModuleByCodeExcludeId).not.toHaveBeenCalled();
     repository.findModuleByRouteKeyExcludeId.mockResolvedValue(new Module());
     await expect(service.update({ routeKey: "billing" }, "module-1"))
       .rejects.toMatchObject({ statusCode: 409, message: "Route key already exists." });
