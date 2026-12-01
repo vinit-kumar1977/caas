@@ -25,8 +25,8 @@ export class TenantProductService {
         const tenantProducts = products.map(product =>
           this.repo.create({
             product,
-            product_id: product.id,
-            tenant_id: tenant.id,
+            productId: product.id,
+            tenantId: tenant.id,
             tenant,
           }),
         );
@@ -60,8 +60,8 @@ export class TenantProductService {
         const tenantProducts = products.map(product =>
           this.repo.create({
             product,
-            product_id: product.id,
-            tenant_id: tenant.id,
+            productId: product.id,
+            tenantId: tenant.id,
             tenant,
           }),
         );

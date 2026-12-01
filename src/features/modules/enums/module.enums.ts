@@ -5,11 +5,18 @@ export enum ModuleStatus {
 }
 
 export enum FeatureType {
-  BOOLEAN = "boolean",
-    LIMIT = "limit",
-    CONFIG = "config",
-    ACTION = "action",
+    ACCESS = "access",
+    EXPORT = "export",
+    IMPORT = "import",
+    INTEGRATION = "integration",
+    AUTOMATION = "automation",
+    REPORTING = "reporting",
+    STORAGE = "storage",
+    COMMUNICATION = "communication",
+    SECURITY = "security",
+    ANALYTICS = "analytics",
     UI = "ui",
+    OTHER = "other",
 }
 
 export enum ModuleFeatureStatus {
