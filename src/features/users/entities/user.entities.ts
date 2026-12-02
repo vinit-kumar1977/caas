@@ -5,6 +5,7 @@ import {
     Entity,
     Index,
     OneToMany,
+    OneToOne,
     Relation,
 } from "typeorm";
 
@@ -14,14 +15,40 @@ import { UserStatus } from "../enums/user.enums.js";
 import { VerificationToken } from "./verification-token.entities.js";
 import { UserSession } from "./session.entities.js";
 import { UserDevice } from "./user-device.entities.js";
+import { UserTenant } from "./user-tenant.entities.js";
+import { UserEmail } from "./user-email.entities.js";
+import { PasswordCredential } from "./password-credential.entities.js";
+import { AuthIdentity } from "./auth-identity.entities.js";
 
 @Entity("users")
 
 @Index("UQ_USERS_EMAIL", ["email"], { unique: true, })
 @Index("IDX_USERS_STATUS", ["status"])
-@Check("CK_USERS_EMAIL", `LENGTH("email") BETWEEN 5 AND 254`,)
+@Index("IDX_USERS_LAST_LOGIN", ["lastLoginAt"])
+@Check(
+    "CK_USERS_EMAIL",
+    `CHAR_LENGTH("email"::text) BETWEEN 5 AND 254
+    AND "email"::text = BTRIM("email"::text)
+    AND "email"::text !~ '[[:space:]]'
+    AND "email"::text ~ '^[^@]+@[^@]+\\.[^@]+$'
+    `)
+@Check(
+    "CK_USERS_NAME",
+    `
+    "name" = BTRIM("name")
+    AND CHAR_LENGTH("name") BETWEEN 2 AND 100
+    AND "name" !~ '[[:cntrl:]]'
+    `)
+@Check(
+    "CK_USERS_PROFILE",
+    `
+    "profile" IS NULL
+    OR (
+        CHAR_LENGTH("profile") BETWEEN 1 AND 2048
+        AND "profile" = BTRIM("profile")
+    )`)
+
 @Check("CK_USERS_STATUS", `"status" IN (${enumCheck(UserStatus)})`,)
-@Check("CK_USERS_NAME", `"name" IS NULL OR ("name" = BTRIM("name") AND LENGTH("name") BETWEEN 2 AND 100)`,)
 
 export class User extends AuditEntity {
 
@@ -38,18 +65,20 @@ export class User extends AuditEntity {
     name: string;
 
     @Column({
+        name: "phone_number",
+        type: "varchar",
+        length: 16,
+        nullable: true,
+    })
+    phoneNumber: string | null;
+
+    @Column({
         name: "profile",
-        type: "text",
+        type: "varchar",
+        length: 2048,
         nullable: true,
     })
     profile: string | null;
-
-    @Column({
-        name: "password",
-        type: "text",
-        select: false,
-    })
-    password: string;
 
     @Column({
         type: "varchar",
@@ -73,4 +102,16 @@ export class User extends AuditEntity {
 
     @OneToMany(() => UserDevice, (item) => item.user)
     devices: Relation<UserDevice[]>;
+
+    @OneToMany(() => UserTenant, (item) => item.user)
+    userTenants: Relation<UserTenant[]>;
+
+    @OneToMany(() => UserEmail, (item) => item.user)
+    emails: Relation<UserEmail[]>;
+
+    @OneToOne(() => PasswordCredential, (item) => item.user)
+    passwordCredential: Relation<PasswordCredential>;
+
+    @OneToOne(() => AuthIdentity, (item) => item.user)
+    authIdentities: Relation<AuthIdentity>;
 }

@@ -1,3 +1,4 @@
+import { EntityManager } from "typeorm";
 import { AppError } from "../../../common/errors/app.errors.js";
 import { handleServiceError } from "../../../common/errors/service-error-handler.errors.js";
 import { FullQueryInterface } from "../../../common/schemas/query.schemas.js";
@@ -12,8 +13,8 @@ export class ProductService {
   constructor(private readonly repo: ProductRepository = productRepository) { }
   async create(productData: ICreateProduct): Promise<Product> {
     try {
-      return await AppDataSource.transaction(async () => {
-        const existingProduct = await this.repo.findProductByCode(productData.code);
+      return await AppDataSource.transaction(async (manager: EntityManager) => {
+        const existingProduct = await this.repo.findProductByCode(productData.code,manager);
         if (existingProduct) throw new AppError("Product code already exists.", 409);
         const existingProductSubDomain = await this.repo.findProductBySubDomain(productData.subDomain);
         if (existingProductSubDomain) throw new AppError("Product sub domain already exists.", 409);
@@ -30,8 +31,9 @@ export class ProductService {
             isPublic: productData.isPublic,
             settings: productData.settings,
           },
+          manager,
         );
-        return await this.repo.save(product);
+        return await this.repo.save(product,manager);
       });
     } catch (error) {
       throw handleServiceError(error);
@@ -66,8 +68,8 @@ export class ProductService {
 
   async update(productData: IUpdateProduct, id: string): Promise<Product> {
     try {
-      return await AppDataSource.transaction(async () => {
-        const product = await this.repo.findProductById(id);
+      return await AppDataSource.transaction(async (manager: EntityManager) => {
+        const product = await this.repo.findProductById(id,manager);
         if (!product) throw new AppError("Product not found.", 409);
         if (productData.status) validateEnum(productData.status, ProductStatus, "status");
 
@@ -78,7 +80,7 @@ export class ProductService {
         if (productData.settings !== undefined) product.settings = productData.settings;
         if (productData.description !== undefined) product.description = productData.description;
 
-        return await this.repo.save(product);
+        return await this.repo.save(product,manager);
       });
     } catch (error) {
       throw handleServiceError(error);

@@ -3,12 +3,14 @@ import productRoutes from "../products/routes/product.routes.js";
 import moduleRoutes from "../modules/routes/module.routes.js"
 import featureCatalogRoutes from "../modules/routes/feature-catalog.routes.js"
 import tenantRoutes from "../tenants/routes/tenant.routes.js"
+import userRoutes from "../users/routes/user.routes.js"
 
 const registry: ReadonlyArray<[string, Router]> = [
   ["/products", productRoutes],
   ["/modules", moduleRoutes],
   ["/feature-catalogs", featureCatalogRoutes],
   ["/tenants", tenantRoutes],
+  ["/users", userRoutes],
 ];
 
 const v1 = Router();
