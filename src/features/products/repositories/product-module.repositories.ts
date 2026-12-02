@@ -1,20 +1,26 @@
-import { DeepPartial, DeleteResult, In, InsertResult, IsNull, Repository } from "typeorm";
+import { DeepPartial, DeleteResult, EntityManager, In, InsertResult, IsNull, Repository } from "typeorm";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
 import { ProductModule } from "../entities/product-module.entities.js";
 import { Module } from "../../modules/entities/module.entities.js";
 
 export class ProductModuleRepository {
 
-  private getRepo(): Repository<ProductModule> {
+  private getRepo(manager?: EntityManager): Repository<ProductModule> {
+    if (manager) {
+      return manager.getRepository(ProductModule);
+    }
     return AppDataSource.getRepository(ProductModule);
   }
 
-  private getModuleRepo(): Repository<Module> {
+  private getModuleRepo(manager?: EntityManager): Repository<Module> {
+    if (manager) {
+      return manager.getRepository(Module);
+    }
     return AppDataSource.getRepository(Module);
   }
 
-  findActiveModuleByIds(ids: string[]) {
-    return this.getModuleRepo().find({
+  findActiveModuleByIds(ids: string[], manager?: EntityManager) {
+    return this.getModuleRepo(manager).find({
       where: {
         id: In(ids),
         status: "active",
@@ -23,12 +29,12 @@ export class ProductModuleRepository {
     });
   }
 
-  create(productModule: DeepPartial<ProductModule>): ProductModule {
-    return this.getRepo().create(productModule);
+  create(productModule: DeepPartial<ProductModule>, manager?: EntityManager): ProductModule {
+    return this.getRepo(manager).create(productModule);
   }
 
-  save(data: Pick<ProductModule, "product_id" | "module_id" | "sortOrder">[]): Promise<InsertResult> {
-    return this.getRepo().insert(data);
+  save(data: Pick<ProductModule, "product_id" | "module_id" | "sortOrder">[], manager?: EntityManager): Promise<InsertResult> {
+    return this.getRepo(manager).insert(data);
   }
 
   async getProductModulesByProductId(productId: string): Promise<ProductModule[]> {
@@ -43,8 +49,8 @@ export class ProductModuleRepository {
       .getMany();
   }
 
-  deleteModulesByProductId(productId: string): Promise<DeleteResult> {
-    return this.getRepo().delete({ product_id: productId })
+  deleteModulesByProductId(productId: string, manager?: EntityManager): Promise<DeleteResult> {
+    return this.getRepo(manager).delete({ product_id: productId })
   }
 }
 

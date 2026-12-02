@@ -1,3 +1,4 @@
+import { EntityManager } from "typeorm";
 import { AppError } from "../../../common/errors/app.errors.js";
 import { handleServiceError } from "../../../common/errors/service-error-handler.errors.js";
 import { FullQueryInterface } from "../../../common/schemas/query.schemas.js";
@@ -12,8 +13,8 @@ export class FeatureCatalogService {
   constructor(private readonly repo: FeatureCatalogRepository = featureCatalogRepository) { }
   async createFeatureCatalog(featureCatalogData: ICreateFeatureCatalog): Promise<FeatureCatalog> {
     try {
-      return await AppDataSource.transaction(async () => {
-        const existingFeatureCatalogName = await this.repo.findFeatureCatalogByName(featureCatalogData.name);
+      return await AppDataSource.transaction(async (manager: EntityManager) => {
+        const existingFeatureCatalogName = await this.repo.findFeatureCatalogByName(featureCatalogData.name, manager);
         if(existingFeatureCatalogName) throw new AppError("Feature name already exists.", 409);
         if (featureCatalogData.status) validateEnum(featureCatalogData.status, FeatureCatalogStatus, "status");
 
@@ -62,10 +63,10 @@ export class FeatureCatalogService {
 
   async update(featureCatalogData: IUpdateFeatureCatalog, id: string): Promise<FeatureCatalog> {
     try {
-      return await AppDataSource.transaction(async () => {
-        const featureCatalog = await this.repo.findFeatureCatalogById(id);
+      return await AppDataSource.transaction(async (manager: EntityManager) => {
+        const featureCatalog = await this.repo.findFeatureCatalogById(id, manager);
         if (!featureCatalog) throw new AppError("Feature catalog not found.", 409);
-        const existingFeatureCatalogName = await this.repo.findFeatureCatalogByNameExcludeId(featureCatalogData.name, id);
+        const existingFeatureCatalogName = await this.repo.findFeatureCatalogByNameExcludeId(featureCatalogData.name, id, manager);
         if(existingFeatureCatalogName) throw new AppError("Feature name already exists.", 409);
         if (featureCatalogData.status) validateEnum(featureCatalogData.status, FeatureCatalogStatus, "status");
         if (featureCatalogData.features !== undefined) featureCatalog.features = featureCatalogData.features;
@@ -75,7 +76,7 @@ export class FeatureCatalogService {
         if (featureCatalogData.status !== undefined) featureCatalog.status = featureCatalogData.status;
         if (featureCatalogData.description !== undefined) featureCatalog.description = featureCatalogData.description;
 
-        return await this.repo.save(featureCatalog);
+        return await this.repo.save(featureCatalog, manager);
       });
     } catch (error) {
       throw handleServiceError(error);

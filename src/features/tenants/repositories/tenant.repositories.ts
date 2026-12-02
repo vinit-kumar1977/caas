@@ -1,5 +1,5 @@
 import { IsNull, Not } from "typeorm";
-import type { DeepPartial, Repository, SelectQueryBuilder } from "typeorm";
+import type { DeepPartial, EntityManager, Repository, SelectQueryBuilder } from "typeorm";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
 import { FullQueryInterface } from "../../../common/schemas/query.schemas.js";
 import { applySearchSortFilters, paginateQuery } from "../../../common/utils/query.utils.js";
@@ -19,24 +19,27 @@ function joinTenantProductsForFilter(
 
 export class TenantRepository {
 
-  private getRepo(): Repository<Tenant> {
+  private getRepo(manager?: EntityManager): Repository<Tenant> {
+    if (manager) {
+      return manager.getRepository(Tenant);
+    }
     return AppDataSource.getRepository(Tenant);
   }
 
-  findTenantByCode(code: string) {
-    return this.getRepo().findOneBy({ code, deletedAt: IsNull() });
+  findTenantByCode(code: string, manager?: EntityManager) {
+    return this.getRepo(manager).findOneBy({ code, deletedAt: IsNull() });
   }
 
-  findTenantByCodeExcludeId(code: string, id: string) {
-    return this.getRepo().findOneBy({ code, id: Not(id), deletedAt: IsNull() });
+  findTenantByCodeExcludeId(code: string, id: string, manager?: EntityManager) {
+    return this.getRepo(manager).findOneBy({ code, id: Not(id), deletedAt: IsNull() });
   }
 
-  findTenantBySubDomain(subDomain: string) {
-    return this.getRepo().findOneBy({ subDomain, deletedAt: IsNull() });
+  findTenantBySubDomain(subDomain: string, manager?: EntityManager) {
+    return this.getRepo(manager).findOneBy({ subDomain, deletedAt: IsNull() });
   }
 
-  findTenantById(id: string) {
-    return this.getRepo().findOneBy({ id, deletedAt: IsNull() });
+  findTenantById(id: string, manager?: EntityManager) {
+    return this.getRepo(manager).findOneBy({ id, deletedAt: IsNull() });
   }
 
   async findAllTenants(query: FullQueryInterface) {
@@ -79,20 +82,20 @@ export class TenantRepository {
     );
   }
 
-  createQueryBuilder(alias = "t") {
-    return this.getRepo().createQueryBuilder(alias);
+  createQueryBuilder(alias = "t", manager?: EntityManager) {
+    return this.getRepo(manager).createQueryBuilder(alias);
   }
 
-  create(data: DeepPartial<Tenant>): Tenant {
-    return this.getRepo().create(data);
+  create(data: DeepPartial<Tenant>, manager?: EntityManager): Tenant {
+    return this.getRepo(manager).create(data);
   }
 
-  save(tenant: Tenant) {
-    return this.getRepo().save(tenant);
+  save(tenant: Tenant, manager?: EntityManager) {
+    return this.getRepo(manager).save(tenant);
   }
 
-  delete(id: string) {
-    return this.getRepo().softDelete(id);
+  delete(id: string, manager?: EntityManager) {
+    return this.getRepo(manager).softDelete(id);
   }
 }
 
