@@ -1,48 +1,28 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../../../common/errors/async-handler.errors.js";
-import { ICreateProduct, IUpdateProduct } from "../validations/product.validations.js";
+import { NotificationService } from "../services/notification.services.js";
 import { ApiResponse } from "../../../common/utils/api-response.utils.js";
-import { ProductService } from "../services/product.services.js";
-import { FullQueryInterface } from "../../../common/schemas/query.schemas.js";
+import { NotificationChannel } from "../enums/notification.enums.js";
 
-export class ProductController {
+export class NotificationController {
 
-    constructor(private readonly service: ProductService) { }
+    constructor(private readonly service: NotificationService) { }
 
-    createProduct = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-        const { ...productData }: ICreateProduct = req.body;
-        const product = await this.service.create(productData);
-        ApiResponse.success(res, { statusCode: 201, message: "Product created", data:product,variable:"product" });
+    sendEmail = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+        const product = await this.service.enqueue({
+  tenantId: '6e23d085-501f-4f27-93f9-a0278bec1aa1',
+  productId: '6e23d085-501f-4f27-93f9-a0278bec1aa1',
+  userId: '6e23d085-501f-4f27-93f9-a0278bec1aa1',
+
+  channel: NotificationChannel.EMAIL,
+
+  to: 'vinitkp9090@gmail.com',
+  subject: "Welcome to our platform",
+  html: "<h1>Welcome!</h1>",
+
+  idempotencyKey: `welcome:${'6e23d085-501f-4f27-93f9-a0278bec1aa1'}`,
+});
+        ApiResponse.success(res, { statusCode: 201, message: "Notification Sent" });
     });
 
-    getAllProducts = asyncHandler(async(req:Request,res:Response):Promise<void>=>{
-        const query = req.query as FullQueryInterface;
-        const {data,pagination} =await this.service.getAllProducts(query);
-        ApiResponse.success(res,{statusCode:200,message:'Product fethed',data:data,variable: "products",pagination})
-    })
-
-    getProductDetail = asyncHandler(async(req:Request,res:Response):Promise<void>=>{
-        const {id} = req.params
-        const product = await this.service.getProductDetail(id as string);
-        ApiResponse.success(res,{statusCode:200,message:'Product fethed',data:product,variable: "product"})
-    })
-
-    updateProduct = asyncHandler(async (req:Request,res:Response):Promise<void>=>{
-        const {...productData}:IUpdateProduct = req.body;
-        const {id} = req.params;
-        const product = await this.service.update(productData,id as string)
-        ApiResponse.success(res, {statusCode:200,message:'Product Updated', data:product,variable: "product"})
-    });
-
-    deleteProduct = asyncHandler(async (req:Request,res:Response):Promise<void>=>{
-        const {id} = req.params;
-        await this.service.delete(id as string)
-        ApiResponse.success(res, {statusCode:200,message:'Product Deleted'})
-    });
-
-    getAllProductsList = asyncHandler(async(req:Request,res:Response):Promise<void>=>{
-        const query = req.query as FullQueryInterface;
-        const {data,pagination} =await this.service.getAllProductsList(query);
-        ApiResponse.success(res,{statusCode:200,message:'Product fethed',data:data,variable: "products",pagination})
-    })
 }

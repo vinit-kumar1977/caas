@@ -1,7 +1,8 @@
 import "dotenv/config";
 import app from "./app.js";
 import envConfigurations from "./configs/env.configs.js";
-import { initializeDataBase } from "./infrastructures/database/data-source.database.js";
+import { AppDataSource, initializeDataBase } from "./infrastructures/database/data-source.database.js";
+import { createNotificationModule } from "./features/notifications/index.js";
 
 const startServer = async () => {
     try {
@@ -13,6 +14,10 @@ const startServer = async () => {
             );
             console.log(new Date().toLocaleString());
         });
+
+        createNotificationModule({
+    dataSource: AppDataSource,
+});
 
     } catch (error) {
         console.error("Failed to start server:");

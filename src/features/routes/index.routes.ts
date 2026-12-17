@@ -5,6 +5,7 @@ import featureCatalogRoutes from "../modules/routes/feature-catalog.routes.js"
 import tenantRoutes from "../tenants/routes/tenant.routes.js"
 import userRoutes from "../users/routes/user.routes.js"
 import authRoutes from "../authentications/routes/auth.routes.js"
+import notificationRoutes from "../notifications/routes/notification.routes.js"
 
 const registry: ReadonlyArray<[string, Router]> = [
   ["/products", productRoutes],
@@ -12,6 +13,7 @@ const registry: ReadonlyArray<[string, Router]> = [
   ["/feature-catalogs", featureCatalogRoutes],
   ["/tenants", tenantRoutes],
   ["/users", userRoutes],
+  ["/notifications", notificationRoutes],
 ];
 
 const v1 = Router();

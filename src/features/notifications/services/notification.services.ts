@@ -1,190 +1,98 @@
-import { handleServiceError } from "../../../common/errors/service-error-handler.errors.js";
+import { DataSource } from "typeorm";
 import {
-  DispatchOptions,
-  EmailPayload,
-  InAppPayload,
-  NotificationChannel,
-  NotificationPayload,
-  NotificationProvider,
-  NotificationResult,
-  NotificationServiceOptions,
-  PushPayload,
-  SlackPayload,
-  SmsPayload,
-  WebhookPayload,
-  WhatsappPayload,
+  NotificationPayload, NotificationResult, NotificationStatus,
 } from "../enums/notification.enums.js";
-import { createDefaultProviders } from "../providers/notification.providers.js";
+import { NotificationProviderRegistry } from "../registries/notification.registries.js";
+import { NotificationJob } from "../entities/notification-job.entities.js";
+import { NotificationPreference } from "../entities/notification-preference.entities.js";
+import { notificationConfig } from "../../../configs/notification.configs.js";
+import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
 
-/** Distributes Omit across a union so callers don't pass `channel` themselves. */
-type WithoutChannel<T> = T extends unknown ? Omit<T, "channel"> : never;
-
-const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-export class NotificationService {
-  private providers = new Map<NotificationChannel, NotificationProvider>();
-  private readonly maxRetries: number;
-  private readonly baseDelayMs: number;
-
-  constructor(private readonly options: NotificationServiceOptions = {}) {
-    this.maxRetries = options.maxRetries ?? 3;
-    this.baseDelayMs = options.baseDelayMs ?? 500;
-  }
-
-  /* ------------------------------ provider mgmt ----------------------------- */
-  registerProvider(provider: NotificationProvider): this {
-    this.providers.set(provider.channel, provider);
-    return this;
-  }
-
-  hasChannel(channel: NotificationChannel): boolean {
-    return this.providers.has(channel);
-  }
-
-  /* ------------------------------- core sender ------------------------------ */
-  /**
-   * Sends on a single channel with preference check, idempotency check and
-   * exponential-backoff retry. Never throws for delivery failures — returns a
-   * result so callers (and queues) can decide what to do.
-   */
-  async send(payload: NotificationPayload): Promise<NotificationResult> {
-    const { channel } = payload;
-    try {
-      const provider = this.providers.get(channel);
-      if (!provider) throw new Error(`No provider registered for channel "${channel}"`);
-
-      if (this.options.preferenceCheck && !(await this.options.preferenceCheck(payload))) {
-        return this.finish(payload, { channel, success: false, attempts: 0, error: "skipped: user preference" });
-      }
-
-      if (payload.idempotencyKey && this.options.isDuplicate) {
-        if (await this.options.isDuplicate(`${channel}:${payload.idempotencyKey}`)) {
-          return this.finish(payload, { channel, success: false, attempts: 0, error: "skipped: duplicate" });
-        }
-      }
-
-      let attempts = 0;
-      let lastError: unknown;
-      while (attempts <= this.maxRetries) {
-        attempts++;
-        try {
-          const res = await provider.send(payload);
-          return this.finish(payload, {
-            channel,
-            success: true,
-            providerMessageId: res.providerMessageId,
-            attempts,
-          });
-        } catch (err: any) {
-          lastError = err;
-          if (err?.retryable === false || attempts > this.maxRetries) break;
-          // exponential backoff + jitter
-          await sleep(this.baseDelayMs * 2 ** (attempts - 1) + Math.random() * 100);
-        }
-      }
-      return this.finish(payload, {
-        channel,
-        success: false,
-        attempts,
-        error: lastError instanceof Error ? lastError.message : String(lastError),
-      });
-    } catch (error) {
-      throw handleServiceError(error); // config / programming errors
-    }
-  }
-
-  /* ---------------------------- multi-channel dispatch ---------------------- */
-  /**
-   * "all": fire every payload in parallel.
-   * "fallback": try in order, stop at first success (e.g. push -> sms -> email).
-   */
-  async dispatch(
-    payloads: NotificationPayload[],
-    { strategy = "all" }: DispatchOptions = {},
-  ): Promise<NotificationResult[]> {
-    try {
-      if (strategy === "fallback") {
-        const results: NotificationResult[] = [];
-        for (const p of payloads) {
-          const r = await this.send(p);
-          results.push(r);
-          if (r.success) break;
-        }
-        return results;
-      }
-      const settled = await Promise.allSettled(payloads.map((p) => this.send(p)));
-      return settled.map((s, i) =>
-        s.status === "fulfilled"
-          ? s.value
-          : { channel: payloads[i].channel, success: false, attempts: 0, error: String(s.reason) },
-      );
-    } catch (error) {
-      throw handleServiceError(error);
-    }
-  }
-
-  /** Bulk send with bounded concurrency (protects provider rate limits). */
-  async sendBulk(payloads: NotificationPayload[], concurrency = 10): Promise<NotificationResult[]> {
-    try {
-      const results: NotificationResult[] = new Array(payloads.length);
-      let cursor = 0;
-      const worker = async () => {
-        while (cursor < payloads.length) {
-          const i = cursor++;
-          results[i] = await this.send(payloads[i]);
-        }
-      };
-      await Promise.all(Array.from({ length: Math.min(concurrency, payloads.length) }, worker));
-      return results;
-    } catch (error) {
-      throw handleServiceError(error);
-    }
-  }
-
-  /* ------------------------------ channel helpers --------------------------- */
-  sendEmail(data: WithoutChannel<EmailPayload>) {
-    return this.send({ ...data, channel: NotificationChannel.EMAIL });
-  }
-  sendSms(data: WithoutChannel<SmsPayload>) {
-    return this.send({ ...data, channel: NotificationChannel.SMS });
-  }
-  sendWhatsapp(data: WithoutChannel<WhatsappPayload>) {
-    return this.send({ ...data, channel: NotificationChannel.WHATSAPP });
-  }
-  sendPush(data: WithoutChannel<PushPayload>) {
-    return this.send({ ...data, channel: NotificationChannel.PUSH });
-  }
-  sendInApp(data: WithoutChannel<InAppPayload>) {
-    return this.send({ ...data, channel: NotificationChannel.IN_APP });
-  }
-  sendSlack(data: WithoutChannel<SlackPayload>) {
-    return this.send({ ...data, channel: NotificationChannel.SLACK });
-  }
-  sendWebhook(data: WithoutChannel<WebhookPayload>) {
-    return this.send({ ...data, channel: NotificationChannel.WEBHOOK });
-  }
-
-  /* -------------------------------- templating ------------------------------ */
-  /** Minimal {{var}} renderer; swap for Handlebars/MJML if you need layouts. */
-  static render(template: string, vars: Record<string, string | number>): string {
-    return template.replace(/\{\{\s*(\w+)\s*\}\}/g, (_, k) => String(vars[k] ?? ""));
-  }
-
-  /* --------------------------------- internal ------------------------------- */
-  private async finish(payload: NotificationPayload, result: NotificationResult) {
-    try {
-      await this.options.onResult?.(payload, result);
-    } catch {
-      /* logging/metrics must never break delivery */
-    }
-    return result;
-  }
+export interface NotificationServiceOptions {
+  preferenceCheck?: (payload: NotificationPayload) => Promise<boolean>;
 }
 
-/**
- * Default singleton. Providers are registered from env vars.
- * To enable in-app notifications, call:
- *   notificationService.registerProvider(new InAppProvider((room, ev, data) => io.to(room).emit(ev, data)));
- */
-export const notificationService = new NotificationService();
-createDefaultProviders().forEach((p) => notificationService.registerProvider(p));
+export class NotificationService {
+  constructor(
+    // private readonly dataSource: DataSource,
+    private readonly registry: NotificationProviderRegistry,
+    private readonly options: NotificationServiceOptions = {},
+  ) {}
+
+  /** Persist first. A worker delivers asynchronously. */
+  async enqueue(payload: NotificationPayload): Promise<{ id: string; duplicate: boolean }> {
+    if (!payload.tenantId || !payload.productId) {
+      throw new Error("tenantId and productId are required for every notification");
+    }
+    const repository = AppDataSource.getRepository(NotificationJob);
+    let initialStatus = NotificationStatus.PENDING;
+    if (payload.userId) {
+      const preference = await AppDataSource.getRepository(NotificationPreference).findOne({
+        where: {
+          tenantId: payload.tenantId,
+          productId: payload.productId,
+          userId: payload.userId,
+          channel: payload.channel,
+        },
+      });
+      if (preference?.enabled === false) initialStatus = NotificationStatus.SKIPPED;
+    }
+    const job = repository.create({
+      tenantId: payload.tenantId,
+      productId: payload.productId,
+      userId: payload.userId ?? null,
+      channel: payload.channel,
+      payload: payload as unknown as Record<string, unknown>,
+      idempotencyKey: payload.idempotencyKey ?? null,
+      status: initialStatus,
+      attempts: 0,
+      maxAttempts: notificationConfig.worker.maxAttempts,
+      nextAttemptAt: new Date(),
+    });
+
+    try {
+      const saved = await repository.save(job);
+      return { id: saved.id, duplicate: false };
+    } catch (error) {
+      // PostgreSQL unique violation. Only treat it as a duplicate when a key was supplied.
+      const code = (error as { code?: string; driverError?: { code?: string } })?.code
+        ?? (error as { driverError?: { code?: string } })?.driverError?.code;
+      if (payload.idempotencyKey && code === "23505") {
+        const existing = await repository.findOne({
+          where: {
+            tenantId: payload.tenantId,
+            productId: payload.productId,
+            idempotencyKey: payload.idempotencyKey,
+          },
+          select: { id: true },
+        });
+        if (existing) return { id: existing.id, duplicate: true };
+      }
+      throw error;
+    }
+  }
+
+  async setPreference(input: {
+    tenantId: string; productId: string; userId: string;
+    channel: NotificationPayload["channel"]; enabled: boolean;
+  }): Promise<void> {
+    const repository = AppDataSource.getRepository(NotificationPreference);
+    await repository.upsert(input, ["tenantId", "productId", "userId", "channel"]);
+  }
+
+  /** Immediate send is useful for tests and controlled internal calls. Prefer enqueue in APIs. */
+  async sendNow(payload: NotificationPayload): Promise<NotificationResult> {
+    if (this.options.preferenceCheck && !(await this.options.preferenceCheck(payload))) {
+      return { channel: payload.channel, success: false, attempts: 0, error: "Skipped by user preference" };
+    }
+    try {
+      const result = await this.registry.send(payload);
+      return { channel: payload.channel, success: true, attempts: 1, providerMessageId: result.providerMessageId };
+    } catch (error) {
+      return {
+        channel: payload.channel, success: false, attempts: 1,
+        error: error instanceof Error ? error.message : String(error),
+      };
+    }
+  }
+}

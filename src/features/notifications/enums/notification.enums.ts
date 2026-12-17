@@ -1,47 +1,55 @@
 export enum NotificationChannel {
-  EMAIL = "email",
-  SMS = "sms",
-  WHATSAPP = "whatsapp",
-  PUSH = "push",
-  IN_APP = "in_app",
-  SLACK = "slack",
-  WEBHOOK = "webhook",
+  EMAIL = "EMAIL",
+  SMS = "SMS",
+  WHATSAPP = "WHATSAPP",
+  PUSH = "PUSH",
+  IN_APP = "IN_APP",
+  SLACK = "SLACK",
+  WEBHOOK = "WEBHOOK",
 }
 
-interface BasePayload {
-  /** Prevents duplicate sends when jobs are retried / replayed */
-  idempotencyKey?: string;
-  /** Multi-tenant support */
-  tenantId?: string;
+export enum NotificationStatus {
+  PENDING = "PENDING",
+  PROCESSING = "PROCESSING",
+  RETRY = "RETRY",
+  SENT = "SENT",
+  FAILED = "FAILED",
+  SKIPPED = "SKIPPED",
+}
+
+export interface BasePayload {
+  tenantId: string;
+  productId: string;
   userId?: string;
+  idempotencyKey?: string;
   metadata?: Record<string, unknown>;
 }
 
 export interface EmailPayload extends BasePayload {
   channel: NotificationChannel.EMAIL;
   to: string | string[];
-  cc?: string[];
-  bcc?: string[];
+  cc?: string | string[];
+  bcc?: string | string[];
   from?: string;
   replyTo?: string;
   subject: string;
-  html?: string;
   text?: string;
-  attachments?: { filename: string; content: Buffer | string; contentType?: string }[];
+  html?: string;
+  template?: string;
+  variables?: Record<string, string | number | boolean>;
 }
 
 export interface SmsPayload extends BasePayload {
   channel: NotificationChannel.SMS;
-  to: string; // E.164, e.g. +919876543210
+  to: string;
   body: string;
   from?: string;
 }
 
 export interface WhatsappPayload extends BasePayload {
   channel: NotificationChannel.WHATSAPP;
-  to: string; // E.164
+  to: string;
   body?: string;
-  /** Approved template (required for business-initiated messages) */
   templateSid?: string;
   templateVariables?: Record<string, string>;
   mediaUrl?: string[];
@@ -62,73 +70,52 @@ export interface InAppPayload extends BasePayload {
   userId: string;
   title: string;
   body: string;
-  event?: string; // socket event name
+  event?: string;
   data?: Record<string, unknown>;
 }
 
 export interface SlackPayload extends BasePayload {
   channel: NotificationChannel.SLACK;
   text: string;
-  webhookUrl?: string;
   blocks?: unknown[];
+  webhookUrl?: string;
 }
 
 export interface WebhookPayload extends BasePayload {
   channel: NotificationChannel.WEBHOOK;
   url: string;
-  body: Record<string, unknown>;
+  body: unknown;
   headers?: Record<string, string>;
-  secret?: string; // used for HMAC signature
+  secret?: string;
 }
 
 export type NotificationPayload =
-  | EmailPayload
-  | SmsPayload
-  | WhatsappPayload
-  | PushPayload
-  | InAppPayload
-  | SlackPayload
-  | WebhookPayload;
+  | EmailPayload | SmsPayload | WhatsappPayload | PushPayload
+  | InAppPayload | SlackPayload | WebhookPayload;
 
 export interface ProviderResult {
   providerMessageId?: string;
   raw?: unknown;
 }
 
-export interface NotificationResult {
-  channel: NotificationChannel;
-  success: boolean;
-  providerMessageId?: string;
-  attempts: number;
-  error?: string;
-}
-
 export interface NotificationProvider<T extends NotificationPayload = NotificationPayload> {
-  readonly channel: T["channel"];
+  readonly channel: NotificationChannel;
   send(payload: T): Promise<ProviderResult>;
 }
 
-/** Throw this from a provider when retrying is pointless (invalid number, 4xx, etc.) */
+export interface NotificationResult {
+  id?: string;
+  channel: NotificationChannel;
+  success: boolean;
+  attempts: number;
+  providerMessageId?: string;
+  error?: string;
+}
+
 export class NonRetryableNotificationError extends Error {
   readonly retryable = false;
-  constructor(message: string, public readonly cause?: unknown) {
+  constructor(message: string) {
     super(message);
     this.name = "NonRetryableNotificationError";
   }
-}
-
-export interface NotificationServiceOptions {
-  maxRetries?: number; // default 3
-  baseDelayMs?: number; // default 500
-  /** Return false to skip a channel (user opt-out, quiet hours, etc.) */
-  preferenceCheck?: (payload: NotificationPayload) => Promise<boolean> | boolean;
-  /** Return true if this idempotency key was already processed (Redis SETNX etc.) */
-  isDuplicate?: (key: string) => Promise<boolean> | boolean;
-  /** Hook for logging / metrics / persisting delivery status */
-  onResult?: (payload: NotificationPayload, result: NotificationResult) => Promise<void> | void;
-}
-
-export interface DispatchOptions {
-  /** "all" = send on every channel; "fallback" = try in order until one succeeds */
-  strategy?: "all" | "fallback";
 }
