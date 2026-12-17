@@ -2,7 +2,9 @@ import { DataSource } from "typeorm";
 import { notificationConfig } from "../../../configs/notification.configs.js";
 import { NotificationJob } from "../entities/notification-job.entities.js";
 import { NotificationPreference } from "../entities/notification-preference.entities.js";
+import { NotificationTemplate } from "../entities/notification-template.entities.js";
 import {
+  NotificationTemplateInput,
   NotificationPayload,
   NotificationStatus,
 } from "../enums/notification.enums.js";
@@ -74,6 +76,39 @@ export class NotificationRepository {
   }): Promise<void> {
     await this.dataSource.getRepository(NotificationPreference)
       .upsert(input, ["tenantId", "productId", "userId", "channel"]);
+  }
+
+  async upsertTemplate(input: NotificationTemplateInput): Promise<{
+    id: string;
+    tenantId: string;
+    productId: string;
+    channel: NotificationTemplateInput["channel"];
+    templateId: string;
+    content: unknown;
+  }> {
+    const repository = this.dataSource.getRepository(NotificationTemplate);
+    await repository.upsert({
+      ...input,
+      content: JSON.stringify(input.content),
+    }, ["tenantId", "productId", "channel", "templateId"]);
+    const template = await repository.findOneBy({
+      tenantId: input.tenantId,
+      productId: input.productId,
+      channel: input.channel,
+      templateId: input.templateId,
+    });
+    if (!template) throw new Error("Notification template was not saved");
+    return { ...template, content: input.content };
+  }
+
+  async findTemplateContent(input: {
+    tenantId: string;
+    productId: string;
+    channel: NotificationPayload["channel"];
+    templateId: string;
+  }): Promise<unknown | null> {
+    const template = await this.dataSource.getRepository(NotificationTemplate).findOneBy(input);
+    return template ? JSON.parse(template.content) as unknown : null;
   }
 
   async claimNextJob(): Promise<NotificationJob | null> {

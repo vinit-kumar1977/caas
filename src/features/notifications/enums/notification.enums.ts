@@ -17,12 +17,22 @@ export enum NotificationStatus {
   SKIPPED = "SKIPPED",
 }
 
+export type NotificationTemplateValue = string | number | boolean;
+export type NotificationTemplateContent =
+  | NotificationTemplateValue
+  | null
+  | NotificationTemplateContent[]
+  | { [key: string]: NotificationTemplateContent };
+
 export interface BasePayload {
   tenantId: string;
   productId: string;
   userId?: string;
   idempotencyKey?: string;
   metadata?: Record<string, unknown>;
+  template?: NotificationTemplateContent;
+  templateId?: string;
+  variables?: Record<string, NotificationTemplateValue>;
 }
 
 export interface EmailPayload extends BasePayload {
@@ -35,8 +45,6 @@ export interface EmailPayload extends BasePayload {
   subject: string;
   text?: string;
   html?: string;
-  template?: string;
-  variables?: Record<string, string | number | boolean>;
 }
 
 export interface SmsPayload extends BasePayload {
@@ -92,6 +100,23 @@ export interface WebhookPayload extends BasePayload {
 export type NotificationPayload =
   | EmailPayload | SmsPayload | WhatsappPayload | PushPayload
   | InAppPayload | SlackPayload | WebhookPayload;
+
+export type NotificationRequestPayload =
+  | (Omit<EmailPayload, "subject" | "html" | "text"> & Partial<Pick<EmailPayload, "subject" | "html" | "text">>)
+  | (Omit<SmsPayload, "body"> & Partial<Pick<SmsPayload, "body">>)
+  | (Omit<WhatsappPayload, "body"> & Partial<Pick<WhatsappPayload, "body">>)
+  | (Omit<PushPayload, "title" | "body"> & Partial<Pick<PushPayload, "title" | "body">>)
+  | (Omit<InAppPayload, "title" | "body"> & Partial<Pick<InAppPayload, "title" | "body">>)
+  | (Omit<SlackPayload, "text"> & Partial<Pick<SlackPayload, "text">>)
+  | (Omit<WebhookPayload, "body"> & Partial<Pick<WebhookPayload, "body">>);
+
+export interface NotificationTemplateInput {
+  tenantId: string;
+  productId: string;
+  channel: NotificationChannel;
+  templateId: string;
+  content: unknown;
+}
 
 export interface ProviderResult {
   providerMessageId?: string;

@@ -7,6 +7,7 @@ import { NotificationProviderRegistry } from "./registries/notification.registri
 import { validateNotificationConfig } from "./configs/notification.configs.js";
 import { NotificationJob } from "./entities/notification-job.entities.js";
 import { NotificationPreference } from "./entities/notification-preference.entities.js";
+import { NotificationTemplate } from "./entities/notification-template.entities.js";
 import { NotificationRepository } from "./repositories/notification.repositories.js";
 
 
@@ -71,6 +72,12 @@ export function createNotificationModule(
     if (!registeredEntities.includes(NotificationPreference)) {
         throw new Error(
             "[Notification] NotificationPreference entity is missing from TypeORM DataSource"
+        );
+    }
+
+    if (!registeredEntities.includes(NotificationTemplate)) {
+        throw new Error(
+            "[Notification] NotificationTemplate entity is missing from TypeORM DataSource"
         );
     }
 

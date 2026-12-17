@@ -4,6 +4,7 @@ import { createNotificationContainer } from "../containers/notification.containe
 import {
   emailNotificationSchema,
   inAppNotificationSchema,
+  notificationTemplateSchema,
   pushNotificationSchema,
   slackNotificationSchema,
   smsNotificationSchema,
@@ -22,5 +23,6 @@ routes.post("/send-push", validateRequest({ body: pushNotificationSchema }), con
 routes.post("/send-in-app", validateRequest({ body: inAppNotificationSchema }), controller.sendInApp);
 routes.post("/send-slack", validateRequest({ body: slackNotificationSchema }), controller.sendSlack);
 routes.post("/send-webhook", validateRequest({ body: webhookNotificationSchema }), controller.sendWebhook);
+routes.post("/templates", validateRequest({ body: notificationTemplateSchema }), controller.upsertTemplate);
 
 export default routes;
