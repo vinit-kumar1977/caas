@@ -15,9 +15,13 @@ const startServer = async () => {
             console.log(new Date().toLocaleString());
         });
 
-        createNotificationModule({
-    dataSource: AppDataSource,
-});
+        const { worker } = createNotificationModule({
+            dataSource: AppDataSource,
+        });
+        void worker.start().catch((error: unknown) => {
+            console.error("[NotificationWorker] Failed to start:", error);
+            process.exitCode = 1;
+        });
 
     } catch (error) {
         console.error("Failed to start server:");

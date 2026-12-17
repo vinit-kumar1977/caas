@@ -7,6 +7,7 @@ import { NotificationProviderRegistry } from "./registries/notification.registri
 import { validateNotificationConfig } from "./configs/notification.configs.js";
 import { NotificationJob } from "./entities/notification-job.entities.js";
 import { NotificationPreference } from "./entities/notification-preference.entities.js";
+import { NotificationRepository } from "./repositories/notification.repositories.js";
 
 
 // Export enums
@@ -83,15 +84,13 @@ export function createNotificationModule(
         registry.register(provider);
     }
 
-    // 6. Initialize notification service
-    const service = new NotificationService(
-        dataSource,
-        registry
-    );
+    // 6. Initialize notification repository
+    const repository = new NotificationRepository(dataSource);
 
-    // 7. Initialize notification worker
+    // 7. Initialize notification service and worker
+    const service = new NotificationService(repository, registry);
     const worker = new NotificationWorker(
-        dataSource,
+        repository,
         registry
     );
 

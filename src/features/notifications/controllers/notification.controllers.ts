@@ -1,28 +1,66 @@
 import { Request, Response } from "express";
 import { asyncHandler } from "../../../common/errors/async-handler.errors.js";
-import { NotificationService } from "../services/notification.services.js";
 import { ApiResponse } from "../../../common/utils/api-response.utils.js";
-import { NotificationChannel } from "../enums/notification.enums.js";
+import {
+  EmailPayload,
+  InAppPayload,
+  NotificationChannel,
+  NotificationPayload,
+  PushPayload,
+  SlackPayload,
+  SmsPayload,
+  WebhookPayload,
+  WhatsappPayload,
+} from "../enums/notification.enums.js";
+import { NotificationService } from "../services/notification.services.js";
+
+type NotificationRequest<T extends NotificationPayload> = Omit<T, "channel">;
 
 export class NotificationController {
+  constructor(private readonly service: NotificationService) {}
 
-    constructor(private readonly service: NotificationService) { }
+  sendEmail = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const body = req.body as NotificationRequest<EmailPayload>;
+    await this.enqueue({ ...body, channel: NotificationChannel.EMAIL }, res);
+  });
 
-    sendEmail = asyncHandler(async (req: Request, res: Response): Promise<void> => {
-        const product = await this.service.enqueue({
-  tenantId: '6e23d085-501f-4f27-93f9-a0278bec1aa1',
-  productId: '6e23d085-501f-4f27-93f9-a0278bec1aa1',
-  userId: '6e23d085-501f-4f27-93f9-a0278bec1aa1',
+  sendSms = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const body = req.body as NotificationRequest<SmsPayload>;
+    await this.enqueue({ ...body, channel: NotificationChannel.SMS }, res);
+  });
 
-  channel: NotificationChannel.EMAIL,
+  sendWhatsapp = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const body = req.body as NotificationRequest<WhatsappPayload>;
+    await this.enqueue({ ...body, channel: NotificationChannel.WHATSAPP }, res);
+  });
 
-  to: 'vinitkp9090@gmail.com',
-  subject: "Welcome to our platform",
-  html: "<h1>Welcome!</h1>",
+  sendPush = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const body = req.body as NotificationRequest<PushPayload>;
+    await this.enqueue({ ...body, channel: NotificationChannel.PUSH }, res);
+  });
 
-  idempotencyKey: `welcome:${'6e23d085-501f-4f27-93f9-a0278bec1aa1'}`,
-});
-        ApiResponse.success(res, { statusCode: 201, message: "Notification Sent" });
+  sendInApp = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const body = req.body as NotificationRequest<InAppPayload>;
+    await this.enqueue({ ...body, channel: NotificationChannel.IN_APP }, res);
+  });
+
+  sendSlack = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const body = req.body as NotificationRequest<SlackPayload>;
+    await this.enqueue({ ...body, channel: NotificationChannel.SLACK }, res);
+  });
+
+  sendWebhook = asyncHandler(async (req: Request, res: Response): Promise<void> => {
+    const body = req.body as NotificationRequest<WebhookPayload>;
+    await this.enqueue({ ...body, channel: NotificationChannel.WEBHOOK }, res);
+  });
+
+  private async enqueue(payload: NotificationPayload, res: Response): Promise<void> {
+    const notification = await this.service.enqueue(payload);
+    ApiResponse.success(res, {
+      statusCode: 202,
+      message: "Notification queued",
+      data: notification,
+      variable: "notification",
     });
-
+  }
 }
