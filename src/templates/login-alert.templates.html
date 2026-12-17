@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>New Sign-in Detected</title>
+</head>
+
+<body style="
+  margin:0;
+  padding:0;
+  background:#f1f3f5;
+  font-family:Arial,Helvetica,sans-serif;
+  color:#172b4d;
+">
+
+<table width="100%" cellpadding="0" cellspacing="0"
+       border="0" role="presentation"
+       style="background:#f1f3f5;padding:25px 12px;">
+
+<tr>
+<td align="center">
+
+<!-- Main Container -->
+<table width="100%" cellpadding="0" cellspacing="0"
+       border="0" role="presentation"
+       style="
+         max-width:600px;
+         background:#ffffff;
+         box-shadow:0 3px 12px rgba(0,0,0,0.06);
+       ">
+
+<!-- Header -->
+<tr>
+<td style="padding:25px 30px 20px;">
+
+<table width="100%" cellpadding="0" cellspacing="0"
+       border="0" role="presentation">
+<tr>
+<td align="left" valign="middle">
+  <a href="{{company_website}}"
+     style="text-decoration:none;">
+    <img
+      src="{{company_logo_url}}"
+      alt="{{company_name}}"
+      width="130"
+      style="
+        display:block;
+        max-width:130px;
+        height:auto;
+        border:0;
+      ">
+  </a>
+</td>
+
+<td align="right" valign="middle">
+  <a href="{{account_settings_url}}"
+     style="
+       color:#172b4d;
+       font-size:13px;
+       font-weight:bold;
+       text-decoration:none;
+     ">
+    Settings
+  </a>
+</td>
+</tr>
+</table>
+
+</td>
+</tr>
+
+<!-- Divider -->
+<tr>
+<td style="padding:0 20px;">
+  <table width="100%" cellpadding="0" cellspacing="0"
+         border="0" role="presentation">
+    <tr>
+      <td style="border-top:1px solid #d9dce1;
+                 font-size:0;line-height:0;">
+        &nbsp;
+      </td>
+    </tr>
+  </table>
+</td>
+</tr>
+
+<!-- Main Content -->
+<tr>
+<td align="center" style="padding:40px 30px 42px;">
+
+  <!-- Security Icon -->
+  <div style="margin-bottom:20px;">
+    <img
+      src="{{security_icon_url}}"
+      alt="Security alert"
+      width="55"
+      height="55"
+      style="
+        display:block;
+        width:55px;
+        height:55px;
+        margin:0 auto;
+        border:0;
+      ">
+  </div>
+
+  <!-- Heading -->
+  <h1 style="
+    margin:0 0 20px;
+    font-size:32px;
+    line-height:40px;
+    font-weight:400;
+    color:#102d50;
+    text-align:center;
+  ">
+    New sign-in detected
+  </h1>
+
+  <!-- Description -->
+  <p style="
+    margin:0 auto 22px;
+    max-width:480px;
+    font-size:14px;
+    line-height:24px;
+    color:#555555;
+    text-align:center;
+  ">
+    We noticed a new sign-in to your account from a
+    device that we don't recognize. If this wasn't you,
+    we'll help you secure your account.
+    Click on the button below to review your account activity.
+  </p>
+
+  <!-- Sign-in Details -->
+  <table width="100%" cellpadding="0" cellspacing="0"
+         border="0" role="presentation"
+         style="
+           max-width:430px;
+           background:#f7f8fa;
+           margin:0 auto 22px;
+           border-radius:6px;
+         ">
+
+    <tr>
+      <td style="padding:16px 20px;">
+
+        <p style="margin:0 0 10px;font-size:13px;
+                  color:#777777;">
+          <strong>Sign-in details</strong>
+        </p>
+
+        <p style="margin:7px 0;font-size:13px;color:#444444;">
+          <strong>Device:</strong> {{device_name}}
+        </p>
+
+        <p style="margin:7px 0;font-size:13px;color:#444444;">
+          <strong>Browser:</strong> {{browser_name}}
+        </p>
+
+        <p style="margin:7px 0;font-size:13px;color:#444444;">
+          <strong>Location:</strong> {{location}}
+        </p>
+
+        <p style="margin:7px 0;font-size:13px;color:#444444;">
+          <strong>Time:</strong> {{sign_in_time}}
+        </p>
+
+      </td>
+    </tr>
+  </table>
+
+  <!-- CTA Button -->
+  <table cellpadding="0" cellspacing="0"
+         border="0" role="presentation"
+         align="center" style="margin:0 auto 15px;">
+
+    <tr>
+      <td align="center"
+          bgcolor="{{primary_color}}"
+          style="border-radius:5px;">
+
+        <a href="{{security_activity_url}}"
+           target="_blank"
+           style="
+             display:inline-block;
+             padding:13px 25px;
+             color:#ffffff;
+             font-size:14px;
+             font-weight:bold;
+             text-decoration:none;
+             text-align:center;
+           ">
+          Secure my account
+        </a>
+
+      </td>
+    </tr>
+
+  </table>
+
+  <!-- Secondary Message -->
+  <p style="
+    margin:0;
+    font-size:12px;
+    line-height:20px;
+    color:#888888;
+    text-align:center;
+  ">
+    Please ignore this email if this sign-in was done by you.
+  </p>
+
+</td>
+</tr>
+
+<!-- Footer -->
+<tr>
+<td align="center"
+    style="background:#f3f4f6;padding:28px 30px;">
+
+  <p style="
+    max-width:450px;
+    margin:0 auto 12px;
+    font-size:12px;
+    line-height:22px;
+    color:#888888;
+    text-align:center;
+  ">
+    You're receiving this email because we want to keep
+    you updated about your account and help prevent
+    security issues.
+  </p>
+
+  <p style="
+    margin:0 0 12px;
+    font-size:12px;
+    line-height:20px;
+    color:#999999;
+    text-align:center;
+  ">
+    © {{current_year}} {{company_name}}.
+    All rights reserved.
+  </p>
+
+  <p style="
+    margin:0;
+    font-size:12px;
+    line-height:20px;
+    color:#999999;
+    text-align:center;
+  ">
+    Have questions or need help?
+    <a href="{{support_url}}"
+       style="color:#777777;text-decoration:underline;">
+      Contact us
+    </a>
+  </p>
+
+</td>
+</tr>
+
+</table>
+
+</td>
+</tr>
+</table>
+
+</body>
+</html>
