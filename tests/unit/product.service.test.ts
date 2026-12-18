@@ -55,14 +55,14 @@ describe("ProductService", () => {
     const service = new ProductService(repository as unknown as ProductRepository);
     await expect(service.create(input)).resolves.toBe(product);
 
-    expect(repository.findProductByCode).toHaveBeenCalledWith(input.code);
+    expect(repository.findProductByCode).toHaveBeenCalledWith(input.code, manager);
     expect(repository.findProductBySubDomain).toHaveBeenCalledWith(input.subDomain);
     expect(repository.create).toHaveBeenCalledWith(expect.objectContaining({
       code: input.code.trim(),
       subDomain: input.subDomain.trim(),
       description: input.description,
-    }));
-    expect(repository.save).toHaveBeenCalledWith(product);
+    }), manager);
+    expect(repository.save).toHaveBeenCalledWith(product, manager);
   });
 
   it("rejects duplicate product codes", async () => {

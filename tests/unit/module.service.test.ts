@@ -17,6 +17,7 @@ vi.mock("../../src/infrastructures/database/data-source.database.js", () => ({
 }));
 
 describe("ModuleService", () => {
+  const manager = {} as never;
   let repository: {
     findModuleByRouteKey: ReturnType<typeof vi.fn>;
     findModuleByRouteKeyExcludeId: ReturnType<typeof vi.fn>;
@@ -39,7 +40,8 @@ describe("ModuleService", () => {
 
   beforeEach(() => {
     mocks.transaction.mockImplementation(
-      async (callback: (manager: never) => Promise<unknown>) => callback({} as never),
+      async (callback: (transactionManager: never) => Promise<unknown>) =>
+        callback(manager),
     );
     repository = {
       findModuleByRouteKey: vi.fn().mockResolvedValue(null),
@@ -84,7 +86,7 @@ describe("ModuleService", () => {
 
     await service.createModule(data);
 
-    expect(repository.findModuleByRouteKey).toHaveBeenCalledWith("billing");
+    expect(repository.findModuleByRouteKey).toHaveBeenCalledWith("billing", manager);
     expect(repository.create).toHaveBeenCalledWith(expect.objectContaining({
       name: "Billing",
       code: "billing",
@@ -170,10 +172,11 @@ describe("ModuleService", () => {
       sortOrder: 0,
       settings: {},
     });
-    expect(repository.save).toHaveBeenCalledWith(module);
+    expect(repository.save).toHaveBeenCalledWith(module, manager);
     expect(repository.findModuleByCodeExcludeId).toHaveBeenCalledWith(
       "updated_billing",
       "module-1",
+      manager,
     );
   });
 
@@ -215,7 +218,7 @@ describe("ModuleService", () => {
     expect(repository.saveModuleFeatures).toHaveBeenCalledWith(expect.arrayContaining([
       expect.objectContaining({ moduleId: "module-1", featureId: "feature-1" }),
       expect.objectContaining({ moduleId: "module-1", featureId: "feature-2" }),
-    ]));
+    ]), manager);
   });
 
   it("rejects invalid module-feature associations without saving", async () => {
@@ -241,11 +244,11 @@ describe("ModuleService", () => {
     await expect(service.getModuleFeaturesByModuleId("module-1")).resolves.toBe(moduleFeatures);
     await service.updateModuleFeature("module-1", ["feature-1", "feature-2"]);
 
-    expect(repository.removeModuleFeaturesByModuleId).toHaveBeenCalledWith("module-1");
+    expect(repository.removeModuleFeaturesByModuleId).toHaveBeenCalledWith("module-1", manager);
     expect(repository.saveModuleFeatures).toHaveBeenCalledWith(expect.arrayContaining([
       expect.objectContaining({ moduleId: "module-1", featureId: "feature-1" }),
       expect.objectContaining({ moduleId: "module-1", featureId: "feature-2" }),
-    ]));
+    ]), manager);
   });
 
   it("rejects feature reads and updates for missing modules", async () => {

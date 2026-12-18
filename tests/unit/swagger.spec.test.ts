@@ -18,6 +18,8 @@ describe("Swagger specification", () => {
             { url: "/api/v1", description: "Current server" },
         ]);
         expect(Object.keys(spec.paths ?? {}).sort()).toEqual([
+            "/auth/login",
+            "/auth/super-user/invitation/accept",
             "/feature-catalogs",
             "/feature-catalogs/list",
             "/feature-catalogs/{id}",
@@ -26,6 +28,21 @@ describe("Swagger specification", () => {
             "/modules/list",
             "/modules/{id}",
             "/modules/{id}/features",
+            "/notifications/send-email",
+            "/notifications/send-in-app",
+            "/notifications/send-push",
+            "/notifications/send-slack",
+            "/notifications/send-sms",
+            "/notifications/send-webhook",
+            "/notifications/send-whatsapp",
+            "/notifications/templates",
+            "/platform/permissions",
+            "/platform/permissions/{id}",
+            "/platform/roles",
+            "/platform/roles/{id}",
+            "/platform/roles/{id}/permissions",
+            "/platform/users",
+            "/platform/users/{id}",
             "/products",
             "/products/list",
             "/products/{id}",
@@ -34,6 +51,9 @@ describe("Swagger specification", () => {
             "/tenants/list",
             "/tenants/{id}",
             "/tenants/{id}/products",
+            "/users",
+            "/users/list",
+            "/users/{id}",
         ]);
         expect(spec.components?.securitySchemes).toHaveProperty("bearerAuth");
     });
