@@ -1,7 +1,8 @@
 import "dotenv/config";
 import app from "./app.js";
 import envConfigurations from "./configs/env.configs.js";
-import { initializeDataBase } from "./infrastructures/database/data-source.database.js";
+import { AppDataSource, initializeDataBase } from "./infrastructures/database/data-source.database.js";
+import { createNotificationModule } from "./features/notifications/index.js";
 
 const startServer = async () => {
     try {
@@ -12,6 +13,14 @@ const startServer = async () => {
                 `App is running on port ${envConfigurations.APP_PORT}`
             );
             console.log(new Date().toLocaleString());
+        });
+
+        const { worker } = createNotificationModule({
+            dataSource: AppDataSource,
+        });
+        void worker.start().catch((error: unknown) => {
+            console.error("[NotificationWorker] Failed to start:", error);
+            process.exitCode = 1;
         });
 
     } catch (error) {

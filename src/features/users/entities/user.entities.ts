@@ -88,6 +88,12 @@ export class User extends AuditEntity {
     status: UserStatus;
 
     @Column({
+        type: "boolean",
+        default: false,
+    })
+    isAdmin: boolean;
+
+    @Column({
         name: "last_login_at",
         type: "timestamptz",
         nullable: true,

@@ -1,32 +1,38 @@
-import { EntityManager } from "typeorm";
 import { AppError } from "../../../common/errors/app.errors.js";
 import { handleServiceError } from "../../../common/errors/service-error-handler.errors.js";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
-import { userRepository, UserRepository } from "../../users/repositories/user.repositories.js";
-import { ILogin } from "../validations/auth.validations.js";
+import { EntityManager } from "typeorm";
+import { authenticationRepository, AuthenticationRepository } from "../repositories/auth.repositories.js";
+import { IAuthentication } from "../validations/auth.validations.js";
 import { verifyPassword } from "../../../common/utils/password.utils.js";
+import { productRepository, ProductRepository } from "../../products/repositories/product.repositories.js";
 
-export class AuthService {
-    constructor(private readonly repo: UserRepository = userRepository) { }
-    async login(loginData: ILogin): Promise<any> {
-        try {
-            return await AppDataSource.transaction(async (manager: EntityManager) => {
-                /* find user by email */
-                const user = await this.repo.findUserByEmail(loginData.email, manager);
-                if (!user) throw new AppError("Invalid email or password", 401);
-                /* validate password */
-                const userPassword = await this.repo.getUserPasswordByUserId(user.id, manager);
-                if (userPassword) throw new AppError("Invalid email or password", 401);
-                /* match password */
-                if (!verifyPassword(loginData.password, userPassword?.passwordHash)) {
-                    throw new AppError("Invalid email or password", 401);
-                }
-            });
-        } catch (error) {
-            throw handleServiceError(error);
-        }
+export class AuthenticationService {
+  constructor(
+    private readonly repo: AuthenticationRepository = authenticationRepository,
+    private readonly productRepo: ProductRepository = productRepository
+  ) { }
+  async login(loginData: IAuthentication): Promise<any> {
+    try {
+      return await AppDataSource.transaction(async (manager: EntityManager) => {
+        /* validate product code */
+        const product = await this.productRepo.findProductByCode(loginData.productCode, manager);
+        if (!product) throw new AppError("Product not found.", 409);
+        /* find user by email */
+        const existingModuleRouteKey = await this.repo.findUserByEmail(loginData.email, manager);
+        if (!existingModuleRouteKey) throw new AppError("User not found.", 409);
+        /* validate password */
+        const userPasswordCredential = await this.repo.findUserPasswordCredentialByUserId(existingModuleRouteKey.id, manager);
+        if (!userPasswordCredential) throw new AppError("Invalid email or password.", 409);
+        if(!(await verifyPassword(loginData.password, userPasswordCredential.passwordHash))) throw new AppError("Invalid email or password.", 409);
+        
+        return existingModuleRouteKey;
+
+      });
+    } catch (error) {
+      throw handleServiceError(error);
     }
-
+  }
 }
 
-export const authService = new AuthService();
+  export const authenticationService = new AuthenticationService();
