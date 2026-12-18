@@ -16,6 +16,7 @@ vi.mock("../../src/infrastructures/database/data-source.database.js", () => ({
 }));
 
 describe("FeatureCatalogService", () => {
+  const manager = {} as never;
   let repository: {
     findFeatureCatalogByName: ReturnType<typeof vi.fn>;
     findFeatureCatalogByNameExcludeId: ReturnType<typeof vi.fn>;
@@ -29,7 +30,8 @@ describe("FeatureCatalogService", () => {
 
   beforeEach(() => {
     mocks.transaction.mockImplementation(
-      async (callback: (manager: never) => Promise<unknown>) => callback({} as never),
+      async (callback: (transactionManager: never) => Promise<unknown>) =>
+        callback(manager),
     );
     repository = {
       findFeatureCatalogByName: vi.fn().mockResolvedValue(null),
@@ -55,7 +57,7 @@ describe("FeatureCatalogService", () => {
       features: { retention: 30 },
     });
 
-    expect(repository.findFeatureCatalogByName).toHaveBeenCalledWith("Audit log");
+    expect(repository.findFeatureCatalogByName).toHaveBeenCalledWith("Audit log", manager);
     expect(repository.create).toHaveBeenCalledWith(expect.objectContaining({
       name: "Audit log",
       featureType: FeatureType.BOOLEAN,
@@ -133,7 +135,7 @@ describe("FeatureCatalogService", () => {
       isSystem: false,
       status: FeatureCatalogStatus.INACTIVE,
     });
-    expect(repository.save).toHaveBeenCalledWith(catalog);
+    expect(repository.save).toHaveBeenCalledWith(catalog, manager);
   });
 
   it("rejects update conflicts, missing catalogs, and invalid statuses", async () => {

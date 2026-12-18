@@ -8,12 +8,11 @@ const routes = Router();
 
 const {controller} = createFeatureCatalogContainer();
 
-routes.use(requireSuperUser);
-routes.post("/", validateRequest({body:createFeatureCatalogSchema}), controller.createFeatureCatalog);
-routes.get("/",validateRequest({query:fullQuerySchema}),controller.getAllFeatureCatalogs);
-routes.get("/list",validateRequest({query:fullQuerySchema}),controller.getAllFeatureCatalogsList);
-routes.get("/:id",validateRequest({params:IdSchema}),controller.getFeatureCatalogDetail);
-routes.put("/:id",validateRequest({body:updateFeatureCatalogSchema,params:IdSchema}),controller.updateFeatureCatalog);
-routes.delete("/:id",validateRequest({params:IdSchema}),controller.deleteFeatureCatalog);
+routes.post("/", validateRequest({body:createFeatureCatalogSchema}), requireSuperUser, controller.createFeatureCatalog);
+routes.get("/",validateRequest({query:fullQuerySchema}), requireSuperUser, controller.getAllFeatureCatalogs);
+routes.get("/list",validateRequest({query:fullQuerySchema}), requireSuperUser, controller.getAllFeatureCatalogsList);
+routes.get("/:id",validateRequest({params:IdSchema}), requireSuperUser, controller.getFeatureCatalogDetail);
+routes.put("/:id",validateRequest({body:updateFeatureCatalogSchema,params:IdSchema}), requireSuperUser, controller.updateFeatureCatalog);
+routes.delete("/:id",validateRequest({params:IdSchema}), requireSuperUser, controller.deleteFeatureCatalog);
 
 export default routes;

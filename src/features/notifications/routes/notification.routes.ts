@@ -17,14 +17,13 @@ const routes = Router();
 
 const { controller } = createNotificationContainer();
 
-routes.use(requireSuperUser);
-routes.post("/send-email", validateRequest({ body: emailNotificationSchema }), controller.sendEmail);
-routes.post("/send-sms", validateRequest({ body: smsNotificationSchema }), controller.sendSms);
-routes.post("/send-whatsapp", validateRequest({ body: whatsappNotificationSchema }), controller.sendWhatsapp);
-routes.post("/send-push", validateRequest({ body: pushNotificationSchema }), controller.sendPush);
-routes.post("/send-in-app", validateRequest({ body: inAppNotificationSchema }), controller.sendInApp);
-routes.post("/send-slack", validateRequest({ body: slackNotificationSchema }), controller.sendSlack);
-routes.post("/send-webhook", validateRequest({ body: webhookNotificationSchema }), controller.sendWebhook);
-routes.post("/templates", validateRequest({ body: notificationTemplateSchema }), controller.upsertTemplate);
+routes.post("/send-email", validateRequest({ body: emailNotificationSchema }), requireSuperUser, controller.sendEmail);
+routes.post("/send-sms", validateRequest({ body: smsNotificationSchema }), requireSuperUser, controller.sendSms);
+routes.post("/send-whatsapp", validateRequest({ body: whatsappNotificationSchema }), requireSuperUser, controller.sendWhatsapp);
+routes.post("/send-push", validateRequest({ body: pushNotificationSchema }), requireSuperUser, controller.sendPush);
+routes.post("/send-in-app", validateRequest({ body: inAppNotificationSchema }), requireSuperUser, controller.sendInApp);
+routes.post("/send-slack", validateRequest({ body: slackNotificationSchema }), requireSuperUser, controller.sendSlack);
+routes.post("/send-webhook", validateRequest({ body: webhookNotificationSchema }), requireSuperUser, controller.sendWebhook);
+routes.post("/templates", validateRequest({ body: notificationTemplateSchema }), requireSuperUser, controller.upsertTemplate);
 
 export default routes;
