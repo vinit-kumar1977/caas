@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light">
+  <title>You're invited to join {{company_name}}</title>
+</head>
+
+<body style="
+  margin:0;
+  padding:0;
+  background:#f5f5f5;
+  font-family:Arial,Helvetica,sans-serif;
+  color:#222222;
+">
+
+<table width="100%" cellpadding="0" cellspacing="0" border="0"
+       role="presentation" style="background:#f5f5f5;padding:15px 8px;">
+
+<tr>
+<td align="center">
+
+<!-- Main Email Container -->
+<table width="100%" cellpadding="0" cellspacing="0" border="0"
+       role="presentation"
+       style="
+         max-width:880px;
+         background:#ffffff;
+         border:1px solid #e5e5e5;
+         border-radius:20px;
+         overflow:hidden;
+       ">
+
+<!-- Main Content -->
+<tr>
+<td align="center"
+    style="padding:50px 35px 35px;">
+
+  <!-- Logo -->
+  <a href="{{company_website}}"
+     style="text-decoration:none;">
+    <img
+      src="{{company_logo_url}}"
+      alt="{{company_name}}"
+      width="160"
+      style="
+        display:block;
+        max-width:160px;
+        height:auto;
+        border:0;
+        margin:0 auto 38px;
+      ">
+  </a>
+
+  <!-- Heading -->
+  <h1 style="
+    margin:0 0 27px;
+    font-size:28px;
+    line-height:36px;
+    font-weight:700;
+    color:#171717;
+    text-align:center;
+  ">
+    You've been invited to join {{company_name}}
+  </h1>
+
+  <!-- Invitation Message -->
+  <p style="
+    margin:0 0 23px;
+    font-size:17px;
+    line-height:27px;
+    color:#222222;
+    text-align:center;
+  ">
+    <strong>{{inviter_name}}</strong> has invited you to join
+    {{company_name}} on {{platform_name}}.
+  </p>
+
+  <!-- Accept Invitation Button -->
+  <table width="100%" cellpadding="0" cellspacing="0"
+         border="0" role="presentation"
+         style="max-width:530px;margin:0 auto 24px;">
+
+    <tr>
+      <td align="center"
+          bgcolor="{{primary_color}}"
+          style="border-radius:10px;">
+
+        <a href="{{invitation_url}}"
+           target="_blank"
+           style="
+             display:block;
+             padding:17px 20px;
+             color:#ffffff;
+             font-size:16px;
+             font-weight:600;
+             text-decoration:none;
+             text-align:center;
+             border-radius:10px;
+           ">
+          Accept invitation
+        </a>
+
+      </td>
+    </tr>
+  </table>
+
+  <!-- Alternative Link -->
+  <p style="
+    margin:0 0 5px;
+    font-size:15px;
+    line-height:24px;
+    color:#858585;
+    text-align:center;
+  ">
+    If the button above does not work, you can also use this link:
+  </p>
+
+  <p style="
+    margin:0 0 13px;
+    font-size:15px;
+    line-height:24px;
+    text-align:center;
+    word-break:break-all;
+  ">
+    <a href="{{invitation_url}}"
+       target="_blank"
+       style="
+         color:#777777;
+         text-decoration:underline;
+       ">
+      {{invitation_url}}
+    </a>
+  </p>
+
+  <!-- Ignore Message -->
+  <p style="
+    margin:0;
+    font-size:15px;
+    line-height:24px;
+    color:#858585;
+    text-align:center;
+  ">
+    If you did not expect this invitation, please ignore this email.
+  </p>
+
+</td>
+</tr>
+
+<!-- Footer Divider -->
+<tr>
+<td style="padding:20px 30px 0;">
+  <table width="100%" cellpadding="0" cellspacing="0"
+         border="0" role="presentation">
+    <tr>
+      <td style="border-top:1px solid #eeeeee;
+                 font-size:0;line-height:0;">
+        &nbsp;
+      </td>
+    </tr>
+  </table>
+</td>
+</tr>
+
+<!-- Footer -->
+<tr>
+<td align="center"
+    style="padding:25px 30px 45px;">
+
+  <!-- Company Tagline -->
+  <p style="
+    margin:0 0 28px;
+    font-size:16px;
+    line-height:24px;
+    color:#a0a0a0;
+    text-align:center;
+  ">
+    <a href="{{company_website}}"
+       style="color:#999999;text-decoration:underline;">
+      {{company_name}}
+    </a>:
+    {{company_tagline}}
+  </p>
+
+  <!-- Social Links -->
+  <table cellpadding="0" cellspacing="0" border="0"
+         role="presentation" align="center">
+    <tr>
+
+      <td align="center" style="padding:0 12px;">
+        <a href="{{discord_url}}"
+           style="font-size:13px;color:#999999;
+                  text-decoration:none;">
+          Discord
+        </a>
+      </td>
+
+      <td align="center" style="padding:0 12px;">
+        <a href="{{github_url}}"
+           style="font-size:13px;color:#999999;
+                  text-decoration:none;">
+          GitHub
+        </a>
+      </td>
+
+      <td align="center" style="padding:0 12px;">
+        <a href="{{twitter_url}}"
+           style="font-size:13px;color:#999999;
+                  text-decoration:none;">
+          Twitter
+        </a>
+      </td>
+
+      <td align="center" style="padding:0 12px;">
+        <a href="mailto:{{support_email}}"
+           style="font-size:13px;color:#999999;
+                  text-decoration:none;">
+          Email
+        </a>
+      </td>
+
+    </tr>
+  </table>
+
+  <!-- Company Address -->
+  <p style="
+    margin:25px 0 20px;
+    font-size:14px;
+    line-height:23px;
+    color:#aaaaaa;
+    text-align:center;
+  ">
+    © {{company_legal_name}}, {{company_address}}
+  </p>
+
+  <!-- Support -->
+  <p style="
+    margin:0;
+    font-size:14px;
+    line-height:23px;
+    color:#aaaaaa;
+    text-align:center;
+  ">
+    Have questions or need help?
+    <a href="{{support_url}}"
+       style="color:#888888;text-decoration:underline;">
+      Contact us
+    </a>
+  </p>
+
+</td>
+</tr>
+
+</table>
+<!-- End Main Container -->
+
+</td>
+</tr>
+</table>
+
+</body>
+</html>
