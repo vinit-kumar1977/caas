@@ -6,6 +6,8 @@ import tenantRoutes from "../tenants/routes/tenant.routes.js"
 import userRoutes from "../users/routes/user.routes.js"
 import authRoutes from "../authentications/routes/auth.routes.js"
 import notificationRoutes from "../notifications/routes/notification.routes.js"
+import platformRoleRoutes from "../platforms/routes/platform-role.routes.js"
+import platformPermissionRoutes from "../platforms/routes/platform-permission.routes.js"
 
 const registry: ReadonlyArray<[string, Router]> = [
   ["/products", productRoutes],
@@ -14,6 +16,8 @@ const registry: ReadonlyArray<[string, Router]> = [
   ["/tenants", tenantRoutes],
   ["/users", userRoutes],
   ["/notifications", notificationRoutes],
+  ["/platform/roles", platformRoleRoutes],
+  ["/platform/permissions", platformPermissionRoutes],
 ];
 
 const v1 = Router();
