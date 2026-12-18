@@ -9,7 +9,12 @@ import envConfigurations from "./configs/env.configs.js";
 const app = express();
 
 app.set("trust proxy", envConfigurations.TRUST_PROXY === "true");
-app.use(express.json({ limit: "256kb" }));
+app.disable("x-powered-by");
+app.use(express.json({
+    limit: "8kb",
+    strict: true,
+    type: "application/json"
+}));
 app.use(requestMetaMiddleware);
 app.use("/api/v1",swaggerRouter)
 app.use('/api',router);

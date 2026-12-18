@@ -29,6 +29,7 @@ export class UserService {
                 const savedUser = await this.repo.save(user, manager);
                 const hashedPassword = await hashPassword(userData.password);
                 await this.repo.savePasswordCredential(savedUser, hashedPassword, manager);
+                await this.repo.saveUserEmail(savedUser,userData.email,manager);
                 return savedUser;
             });
 
@@ -39,7 +40,7 @@ export class UserService {
 
     async getAllUsers(query: FullQueryInterface): Promise<any> {
         try {
-            return this.repo.findAllUsers(query);
+            return await this.repo.findAllUsers(query);
         } catch (error) {
             throw handleServiceError(error);
         }
@@ -47,7 +48,7 @@ export class UserService {
 
     async getAllUsersList(query: FullQueryInterface): Promise<any> {
         try {
-            return this.repo.findAllUsersList(query);
+            return await this.repo.findAllUsersList(query);
         } catch (error) {
             throw handleServiceError(error);
         }

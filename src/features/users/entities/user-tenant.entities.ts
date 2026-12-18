@@ -21,7 +21,6 @@ import { UserTenantStatus } from "../enums/user.enums.js";
 @Index("IDX_USER_TENANTS_USER_ID", ["userId"])
 @Index("IDX_USER_TENANTS_TENANT_ID", ["tenantId"])
 @Index("IDX_USER_TENANTS_TENANT_STATUS",["tenantId", "status"])
-@Index("IDX_USER_TENANTS_TENANT_STATUS", ["tenantId", "status"])
 @Check("CK_USER_TENANTS_STATUS", `"status" IN (${enumCheck(UserTenantStatus)})`)
 
 export class UserTenant extends TimestampEntity {

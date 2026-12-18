@@ -83,7 +83,7 @@ export class User extends AuditEntity {
     @Column({
         type: "varchar",
         length: 20,
-        default: UserStatus.PENDING,
+        default: UserStatus.ACTIVE,
     })
     status: UserStatus;
 
