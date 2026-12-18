@@ -20,6 +20,7 @@ export interface SuccessResponseInterface {
     statusCode: number;
     message?: string;
     data?: unknown;
+    item?: unknown;
     variable?: string;
     pagination?: PaginationMetaInterface;
 }

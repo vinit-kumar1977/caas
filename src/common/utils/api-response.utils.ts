@@ -10,6 +10,13 @@ import {
 export class ApiResponse {
     static success(res: Response, options: SuccessResponseInterface): void {
         const meta = res.locals.meta as MetaDataInterface;
+        const item = options.item !== undefined
+            ? options.item
+            : options.data
+                ? {
+                    [options.variable ?? "data"]: options.data,
+                }
+                : undefined;
         res.status(options.statusCode).json({
             success: true,
             code: getHttpStatus(options.statusCode),
@@ -17,13 +24,7 @@ export class ApiResponse {
             // item: {
             //     [options.variable ?? "data"]: options.data ?? null,
             // },
-            ...(options.data
-                ? {
-                    item: {
-                        [options.variable ?? "data"]: options.data,
-                    },
-                }
-                : {}),
+            ...(item !== undefined && { item }),
             meta: {
                 requestId: meta.requestId,
                 timestamp: meta.timestamp,

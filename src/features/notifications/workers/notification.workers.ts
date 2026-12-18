@@ -30,15 +30,21 @@ export class NotificationWorker {
 
   stop(): void { this.stopping = true; }
 
+  async processNext(): Promise<boolean> {
+    const job = await this.notificationRepository.claimNextJob();
+    if (!job) return false;
+    await this.process(job);
+    return true;
+  }
+
   private async loop(workerId: number): Promise<void> {
     while (!this.stopping) {
       try {
-        const job = await this.notificationRepository.claimNextJob();
-        if (!job) {
+        const processed = await this.processNext();
+        if (!processed) {
           await sleep(notificationConfig.worker.pollIntervalMs);
           continue;
         }
-        await this.process(job);
       } catch (error) {
         console.error(`[NotificationWorker:${workerId}]`, error instanceof Error ? error.message : String(error));
         await sleep(1000);

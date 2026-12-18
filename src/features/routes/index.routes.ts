@@ -8,6 +8,8 @@ import authRoutes from "../authentications/routes/auth.routes.js"
 import notificationRoutes from "../notifications/routes/notification.routes.js"
 import platformRoleRoutes from "../platforms/routes/platform-role.routes.js"
 import platformPermissionRoutes from "../platforms/routes/platform-permission.routes.js"
+import platformUserRoutes from "../platforms/routes/platform-user.routes.js"
+import superUserInvitationRoutes from "../platforms/routes/super-user-invitation.routes.js"
 
 const registry: ReadonlyArray<[string, Router]> = [
   ["/products", productRoutes],
@@ -18,6 +20,7 @@ const registry: ReadonlyArray<[string, Router]> = [
   ["/notifications", notificationRoutes],
   ["/platform/roles", platformRoleRoutes],
   ["/platform/permissions", platformPermissionRoutes],
+  ["/platform/users", platformUserRoutes],
 ];
 
 const v1 = Router();
@@ -25,6 +28,7 @@ registry.forEach(([path, router]) => v1.use(path, router));
 
 const routes = Router();
 routes.use("/v1/auth", authRoutes);
+routes.use("/v1/auth/super-user/invitation", superUserInvitationRoutes);
 routes.use("/v1", v1);
 
 export default routes;

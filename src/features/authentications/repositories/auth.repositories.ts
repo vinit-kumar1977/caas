@@ -1,4 +1,4 @@
-import {EntityManager, IsNull, Repository } from "typeorm";
+import {EntityManager, IsNull, MoreThan, Repository } from "typeorm";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
 import { User } from "../../users/entities/user.entities.js";
 import { PasswordCredential } from "../../users/entities/password-credential.entities.js";
@@ -6,6 +6,7 @@ import { UserStatus } from "../../users/enums/user.enums.js";
 import { UserDevice } from "../../users/entities/user-device.entities.js";
 import { UserSession } from "../../users/entities/session.entities.js";
 import { DeepPartial } from "typeorm";
+import { RefreshToken } from "../../users/entities/refresh-token.entities.js";
 
 export class AuthenticationRepository {
 
@@ -20,6 +21,9 @@ export class AuthenticationRepository {
     }
     private getSessionRepo(manager?: EntityManager): Repository<UserSession> {
         return manager ? manager.getRepository(UserSession) : AppDataSource.getRepository(UserSession);
+    }
+    private getRefreshTokenRepo(manager?: EntityManager): Repository<RefreshToken> {
+        return manager ? manager.getRepository(RefreshToken) : AppDataSource.getRepository(RefreshToken);
     }
 
     async findUserByEmail(email: string, manager?: EntityManager) {
@@ -43,8 +47,37 @@ export class AuthenticationRepository {
         return await repo.save(repo.create(sessionData));
     }
 
+    async createRefreshToken(tokenData: DeepPartial<RefreshToken>, manager?: EntityManager) {
+        const repo = this.getRefreshTokenRepo(manager);
+        return await repo.save(repo.create(tokenData));
+    }
+
     async updateLastLoginAt(userId: string, loginAt: Date, manager?: EntityManager) {
         await this.getUserRepo(manager).update({ id: userId }, { lastLoginAt: loginAt });
+    }
+
+    async findUserById(userId: string, manager?: EntityManager) {
+        return await this.getUserRepo(manager).findOneBy({
+            id: userId,
+            deletedAt: IsNull(),
+        });
+    }
+
+    async findActiveSessionById(sessionId: string, userId: string) {
+        const now = new Date();
+        return await this.getSessionRepo().findOne({
+            where: {
+                id: sessionId,
+                userId,
+                revokedAt: IsNull(),
+                idleExpiresAt: MoreThan(now),
+                absoluteExpiresAt: MoreThan(now),
+            },
+            select: {
+                id: true,
+                userId: true,
+            },
+        });
     }
 
 }

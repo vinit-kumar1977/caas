@@ -3,10 +3,12 @@ import { validateRequest } from "../../../common/middlewares/validations/validat
 import { fullQuerySchema, IdSchema } from "../../../common/schemas/query.schemas.js";
 import { createModuleContainer } from "../containers/module.containers.js";
 import { createModuleSchema, moduleFeatureSchema, updateModuleSchema } from "../validations/module.validations.js";
+import { requireSuperUser } from "../../../common/middlewares/auth.middlewares.js";
 const routes = Router();
 
 const {controller} = createModuleContainer();
 
+routes.use(requireSuperUser);
 routes.post("/", validateRequest({body:createModuleSchema}), controller.createModule);
 routes.get("/",validateRequest({query:fullQuerySchema}),controller.getAllModules);
 routes.get("/list",validateRequest({query:fullQuerySchema}),controller.getAllModulesList);

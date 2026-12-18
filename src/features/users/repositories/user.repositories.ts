@@ -69,6 +69,14 @@ export class UserRepository {
     return await this.getRepo(manager).findOneBy({ id, deletedAt: IsNull() });
   }
 
+  async findPlatformUserById(id: string, manager?: EntityManager) {
+    return await this.getRepo(manager).findOneBy({
+      id,
+      isPlatformUser: true,
+      deletedAt: IsNull(),
+    });
+  }
+
   async findAllUsers(query: FullQueryInterface) {
     const repository = AppDataSource.getRepository(User);
     const qb = repository
@@ -86,6 +94,17 @@ export class UserRepository {
       query,
       USER_QUERY_POLICY,
     );
+  }
+
+  async findAllPlatformUsers(query: FullQueryInterface) {
+    const qb = this.getRepo()
+      .createQueryBuilder("u")
+      .where("u.deletedAt IS NULL")
+      .andWhere("u.isPlatformUser = :isPlatformUser", {
+        isPlatformUser: true,
+      });
+    await applySearchSortFilters(qb, "u", query, USER_QUERY_POLICY);
+    return paginateQuery(qb, query, USER_QUERY_POLICY);
   }
 
   async findAllUsersList(query: FullQueryInterface) {

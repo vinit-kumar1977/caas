@@ -1,5 +1,6 @@
 import { Router } from "express";
 import { validateRequest } from "../../../common/middlewares/validations/validate-request.validations.js";
+import { requireSuperUser } from "../../../common/middlewares/auth.middlewares.js";
 import { fullQuerySchema, IdSchema } from "../../../common/schemas/query.schemas.js";
 import { createPlatformRoleContainer } from "../containers/platform-role.containers.js";
 import {
@@ -11,6 +12,7 @@ import {
 const routes = Router();
 const { controller } = createPlatformRoleContainer();
 
+routes.use(requireSuperUser);
 routes.post("/", validateRequest({ body: createPlatformRoleSchema }), controller.createRole);
 routes.get("/", validateRequest({ query: fullQuerySchema }), controller.getAllRoles);
 routes.get("/:id", validateRequest({ params: IdSchema }), controller.getRoleDetail);

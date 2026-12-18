@@ -17,8 +17,12 @@ export class AuthenticationController {
             deviceFingerprint:
                 loginData.deviceFingerprint ?? req.get("x-device-fingerprint") ?? null,
         };
-        const user = await this.service.login(loginData, context);
-        ApiResponse.success(res, { statusCode: 200, message: "Login successful", data: user });
+        const result = await this.service.login(loginData, context);
+        ApiResponse.success(res, {
+            statusCode: 200,
+            message: "Login successful",
+            item: result,
+        });
     });
 
 }

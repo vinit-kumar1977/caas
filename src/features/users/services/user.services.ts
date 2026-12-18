@@ -7,7 +7,10 @@ import { AppDataSource } from "../../../infrastructures/database/data-source.dat
 import { User } from "../entities/user.entities.js";
 import { UserStatus } from "../enums/user.enums.js";
 import { userRepository, UserRepository } from "../repositories/user.repositories.js";
-import { ICreateUser,IUpdateUser } from "../validations/user.validations.js";
+import {
+    ICreateUser,
+    IUpdateUser,
+} from "../validations/user.validations.js";
 import { hashPassword } from "../../../common/utils/password.utils.js";
 
 export class UserService {

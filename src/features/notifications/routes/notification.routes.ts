@@ -11,11 +11,13 @@ import {
   webhookNotificationSchema,
   whatsappNotificationSchema,
 } from "../validations/notification.validations.js";
+import { requireSuperUser } from "../../../common/middlewares/auth.middlewares.js";
 
 const routes = Router();
 
 const { controller } = createNotificationContainer();
 
+routes.use(requireSuperUser);
 routes.post("/send-email", validateRequest({ body: emailNotificationSchema }), controller.sendEmail);
 routes.post("/send-sms", validateRequest({ body: smsNotificationSchema }), controller.sendSms);
 routes.post("/send-whatsapp", validateRequest({ body: whatsappNotificationSchema }), controller.sendWhatsapp);
