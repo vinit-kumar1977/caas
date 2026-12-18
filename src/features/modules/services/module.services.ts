@@ -9,6 +9,7 @@ import { ModuleStatus } from "../enums/module.enums.js";
 import { FeatureCatalogRepository, featureCatalogRepository } from "../repositories/feature-catalog.repositories.js";
 import { moduleRepository, ModuleRepository } from "../repositories/module.repositories.js";
 import { ICreateModule, IUpdateModule } from "../validations/module.validations.js";
+import { EntityManager } from "typeorm";
 
 export class ModuleService {
   constructor(
@@ -17,10 +18,10 @@ export class ModuleService {
   ) { }
   async createModule(moduleData: ICreateModule): Promise<Module> {
     try {
-      return await AppDataSource.transaction(async () => {
-        const existingModuleRouteKey = await this.repo.findModuleByRouteKey(moduleData.routeKey);
+      return await AppDataSource.transaction(async (manager: EntityManager) => {
+        const existingModuleRouteKey = await this.repo.findModuleByRouteKey(moduleData.routeKey, manager);
         if (existingModuleRouteKey) throw new AppError("Route key already exists.", 409);
-        const existingModuleCode = await this.repo.findModuleByCode(moduleData.code);
+        const existingModuleCode = await this.repo.findModuleByCode(moduleData.code, manager);
         if(existingModuleCode) throw new AppError("Code already Exist.",409)
         if (moduleData.status) validateEnum(moduleData.status, ModuleStatus, "status");
 
@@ -70,17 +71,17 @@ export class ModuleService {
 
   async update(moduleData: IUpdateModule, id: string): Promise<Module> {
     try {
-      return await AppDataSource.transaction(async () => {
-        const module = await this.repo.findModuleById(id);
+      return await AppDataSource.transaction(async (manager: EntityManager) => {
+        const module = await this.repo.findModuleById(id, manager);
         if (!module) throw new AppError("Module not found.", 409);
         if (moduleData.code !== undefined) {
-          const moduleCode = await this.repo.findModuleByCodeExcludeId(moduleData.code, id);
+          const moduleCode = await this.repo.findModuleByCodeExcludeId(moduleData.code, id, manager);
           if (moduleCode) throw new AppError("Module Code already exist", 409);
           module.code = moduleData.code;
         }
         if (moduleData.status) validateEnum(moduleData.status, ModuleStatus, "status");
         if (moduleData.routeKey !== undefined) {
-          const existingModule = await this.repo.findModuleByRouteKeyExcludeId(moduleData.routeKey, id);
+          const existingModule = await this.repo.findModuleByRouteKeyExcludeId(moduleData.routeKey, id, manager);
           if (existingModule) throw new AppError("Route key already exists.", 409);
           module.routeKey = moduleData.routeKey;
         }
@@ -91,7 +92,7 @@ export class ModuleService {
         if (moduleData.description !== undefined) module.description = moduleData.description;
         if (moduleData.sortOrder !== undefined) module.sortOrder = moduleData.sortOrder;
 
-        return await this.repo.save(module);
+        return await this.repo.save(module, manager);
       });
     } catch (error) {
       throw handleServiceError(error);
@@ -110,10 +111,10 @@ export class ModuleService {
 
   async createModuleFeature(moduleId: string, featureIds: string[]): Promise<ModuleFeature[]> {
     try {
-      return await AppDataSource.transaction(async () => {
-        const module = await this.repo.findModuleById(moduleId);
+      return await AppDataSource.transaction(async (manager: EntityManager) => {
+        const module = await this.repo.findModuleById(moduleId, manager);
         if (!module) throw new AppError("Module not found.", 409);
-        const features = await this.featureCatalogRepo.getFeatureCatalogByIds(featureIds);
+        const features = await this.featureCatalogRepo.getFeatureCatalogByIds(featureIds, manager);
         if (features.length !== featureIds.length) throw new AppError("One or more features not found.", 409);
         const moduleFeatures = await Promise.all(
           features.map(feature =>
@@ -122,11 +123,11 @@ export class ModuleService {
               module,
               feature,
               featureId: feature.id,
-            })
+            }, manager)
           )
         );
 
-        return await this.repo.saveModuleFeatures(moduleFeatures);
+        return await this.repo.saveModuleFeatures(moduleFeatures, manager);
 
       });
     } catch (error) {
@@ -146,12 +147,12 @@ export class ModuleService {
 
   async updateModuleFeature(moduleId: string, featureIds: string[]): Promise<ModuleFeature[]> {
     try {
-      return await AppDataSource.transaction(async () => {
-        const module = await this.repo.findModuleById(moduleId);
+      return await AppDataSource.transaction(async (manager: EntityManager) => {
+        const module = await this.repo.findModuleById(moduleId, manager);
         if (!module) throw new AppError("Module not found.", 409);
-        const features = await this.featureCatalogRepo.getFeatureCatalogByIds(featureIds);
+        const features = await this.featureCatalogRepo.getFeatureCatalogByIds(featureIds, manager);
         if (features.length !== featureIds.length) throw new AppError("One or more features not found.", 409);
-        await this.repo.removeModuleFeaturesByModuleId(moduleId);
+        await this.repo.removeModuleFeaturesByModuleId(moduleId, manager);
         const moduleFeatures = await Promise.all(
           features.map(feature =>
             this.repo.createModuleFeature({
@@ -159,10 +160,10 @@ export class ModuleService {
               module,
               feature,
               featureId: feature.id,
-            })
+            }, manager)
           )
         );
-        return await this.repo.saveModuleFeatures(moduleFeatures);
+        return await this.repo.saveModuleFeatures(moduleFeatures, manager);
       });
     } catch (error) {
       throw handleServiceError(error);

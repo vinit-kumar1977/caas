@@ -1,3 +1,4 @@
+import { EntityManager } from "typeorm";
 import { AppError } from "../../../common/errors/app.errors.js";
 import { handleServiceError } from "../../../common/errors/service-error-handler.errors.js";
 import { FullQueryInterface } from "../../../common/schemas/query.schemas.js";
@@ -12,10 +13,10 @@ export class TenantService {
   constructor(private readonly repo: TenantRepository = tenantRepository) { }
   async create(tenantData: ICreateTenant): Promise<Tenant> {
     try {
-      return await AppDataSource.transaction(async () => {
-        const existingTenant = await this.repo.findTenantByCode(tenantData.code);
+      return await AppDataSource.transaction(async (manager: EntityManager) => {
+        const existingTenant = await this.repo.findTenantByCode(tenantData.code, manager);
         if (existingTenant) throw new AppError("Tenant code already exists.", 409);
-        const existingTenantSubDomain = await this.repo.findTenantBySubDomain(tenantData.subDomain);
+        const existingTenantSubDomain = await this.repo.findTenantBySubDomain(tenantData.subDomain, manager);
         if (existingTenantSubDomain) throw new AppError("Tenant sub domain already exists.", 409);
         if (tenantData.status) validateEnum(tenantData.status, TenantStatus, "status");
 
@@ -27,8 +28,9 @@ export class TenantService {
             status: tenantData.status,
             settings: tenantData.settings,
           },
+          manager
         );
-        return await this.repo.save(tenant);
+        return await this.repo.save(tenant, manager);
       });
     } catch (error) {
       throw handleServiceError(error);
@@ -63,8 +65,8 @@ export class TenantService {
 
   async update(tenantData: IUpdateTenant, id: string): Promise<Tenant> {
     try {
-      return await AppDataSource.transaction(async () => {
-        const tenant = await this.repo.findTenantById(id);
+      return await AppDataSource.transaction(async (manager: EntityManager) => {
+        const tenant = await this.repo.findTenantById(id, manager);
         if (!tenant) throw new AppError("Tenant not found.", 409);
         if (tenantData.status) validateEnum(tenantData.status, TenantStatus, "status");
 
@@ -73,7 +75,7 @@ export class TenantService {
         if (tenantData.subDomain !== undefined) tenant.subDomain = tenantData.subDomain;
         if (tenantData.settings !== undefined) tenant.settings = tenantData.settings;
 
-        return await this.repo.save(tenant);
+        return await this.repo.save(tenant, manager);
       });
     } catch (error) {
       throw handleServiceError(error);

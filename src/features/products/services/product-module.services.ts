@@ -1,6 +1,6 @@
 import { AppError } from "../../../common/errors/app.errors.js";
 import { handleServiceError } from "../../../common/errors/service-error-handler.errors.js";
-import { DeleteResult, InsertResult } from "typeorm";
+import { DeleteResult, EntityManager, InsertResult } from "typeorm";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
 import { ProductModule } from "../entities/product-module.entities.js";
 import { productModuleRepository, ProductModuleRepository } from "../repositories/product-module.repositories.js";
@@ -14,12 +14,12 @@ export class ProductModuleService {
   ) { }
   async createProductModule(id: string, moduleIds: ICreateProductModule): Promise<InsertResult> {
     try {
-      return await AppDataSource.transaction(async () => {
+      return await AppDataSource.transaction(async (manager: EntityManager) => {
         /* validate product */
-        const product = await this.productRepo.findProductById(id);
+        const product = await this.productRepo.findProductById(id, manager);
         if (!product) throw new AppError("Product not found.", 404);
         /* validate modules */
-        const modules = await this.repo.findActiveModuleByIds(moduleIds.moduleIds);
+        const modules = await this.repo.findActiveModuleByIds(moduleIds.moduleIds, manager);
         if (modules.length !== moduleIds.moduleIds.length) {
           throw new AppError("One or more module IDs are invalid or inactive.",400);
         }
@@ -31,9 +31,9 @@ export class ProductModuleService {
             module,
             module_id: module.id,
             sortOrder: index + 1,
-          }),
+          }, manager),
         );
-        return await this.repo.save(productModules);
+        return await this.repo.save(productModules, manager);
       });
     } catch (error) {
       throw handleServiceError(error);
@@ -53,16 +53,16 @@ export class ProductModuleService {
 
   async updateProductModule(id: string, moduleIds: IUpdateProductModule): Promise<DeleteResult | InsertResult> {
     try {
-      return await AppDataSource.transaction(async () => {
+      return await AppDataSource.transaction(async (manager: EntityManager) => {
         /* validate product */
-        const product = await this.productRepo.findProductById(id);
+        const product = await this.productRepo.findProductById(id, manager);
         if (!product) throw new AppError("Product not found.", 404);
         
-        if (moduleIds.moduleIds?.length === 0) return await this.repo.deleteModulesByProductId(id);
+        if (moduleIds.moduleIds?.length === 0) return await this.repo.deleteModulesByProductId(id, manager);
         /* validate modules */
-        const modules = await this.repo.findActiveModuleByIds(moduleIds.moduleIds);
+        const modules = await this.repo.findActiveModuleByIds(moduleIds.moduleIds, manager);
         if (modules.length !== moduleIds.moduleIds.length) throw new AppError("One or more module IDs are invalid or inactive.",400);
-        await this.repo.deleteModulesByProductId(id);
+        await this.repo.deleteModulesByProductId(id, manager);
 
         const productModules = modules.map((module, index) =>
           this.repo.create({
@@ -71,9 +71,9 @@ export class ProductModuleService {
             module,
             module_id: module.id,
             sortOrder: index + 1,
-          }),
+          }, manager),
         );
-        return await this.repo.save(productModules);
+        return await this.repo.save(productModules, manager);
       });
     } catch (error) {
       throw handleServiceError(error)

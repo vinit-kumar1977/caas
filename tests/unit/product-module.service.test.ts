@@ -13,6 +13,7 @@ vi.mock("../../src/infrastructures/database/data-source.database.js", () => ({
 }));
 
 describe("ProductModuleService", () => {
+  const manager = {} as never;
   let productRepo: {
     findProductById: ReturnType<typeof vi.fn>;
   };
@@ -26,7 +27,8 @@ describe("ProductModuleService", () => {
 
   beforeEach(() => {
     mocks.transaction.mockImplementation(
-      async (callback: (manager: never) => Promise<unknown>) => callback({} as never),
+      async (callback: (transactionManager: never) => Promise<unknown>) =>
+        callback(manager),
     );
     productRepo = {
       findProductById: vi.fn().mockResolvedValue({ id: "product-1" }),
@@ -59,11 +61,11 @@ describe("ProductModuleService", () => {
     expect(repository.create).toHaveBeenNthCalledWith(1, expect.objectContaining({
       product_id: "product-1",
       sortOrder: 1,
-    }));
+    }), manager);
     expect(repository.create).toHaveBeenNthCalledWith(2, expect.objectContaining({
       product_id: "product-1",
       sortOrder: 2,
-    }));
+    }), manager);
   });
 
   it("rejects unknown or inactive modules", async () => {
@@ -102,7 +104,7 @@ describe("ProductModuleService", () => {
 
     await service.updateProductModule("product-1", { moduleIds: [] });
 
-    expect(repository.deleteModulesByProductId).toHaveBeenCalledWith("product-1");
+    expect(repository.deleteModulesByProductId).toHaveBeenCalledWith("product-1", manager);
     expect(repository.save).not.toHaveBeenCalled();
   });
 
@@ -115,11 +117,11 @@ describe("ProductModuleService", () => {
       ],
     });
 
-    expect(repository.deleteModulesByProductId).toHaveBeenCalledWith("product-1");
+    expect(repository.deleteModulesByProductId).toHaveBeenCalledWith("product-1", manager);
     expect(repository.save).toHaveBeenCalledWith(expect.arrayContaining([
       expect.objectContaining({ module_id: "11111111-1111-4111-8111-111111111111", sortOrder: 1 }),
       expect.objectContaining({ module_id: "22222222-2222-4222-8222-222222222222", sortOrder: 2 }),
-    ]));
+    ]), manager);
   });
 
   it("does not delete existing modules when update validation fails", async () => {

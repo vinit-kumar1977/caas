@@ -1,20 +1,23 @@
-import type { DeepPartial, InsertResult, Repository } from "typeorm";
+import type { DeepPartial, EntityManager, InsertResult, Repository } from "typeorm";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
 import { TenantProduct } from "../entities/tenant-product.entities.js";
 
 
 export class TenantProductRepository {
 
-  private getRepo(): Repository<TenantProduct> {
+  private getRepo(manager?: EntityManager): Repository<TenantProduct> {
+    if (manager) {
+      return manager.getRepository(TenantProduct);
+    }
     return AppDataSource.getRepository(TenantProduct);
   }
 
-  create(productModule: DeepPartial<TenantProduct>): TenantProduct {
-      return this.getRepo().create(productModule);
+  create(productModule: DeepPartial<TenantProduct>, manager?: EntityManager): TenantProduct {
+      return this.getRepo(manager).create(productModule);
     }
   
-    save(data: Pick<TenantProduct, "productId" | "tenantId" >[]): Promise<InsertResult> {
-      return this.getRepo().insert(data);
+    save(data: Pick<TenantProduct, "productId" | "tenantId" >[], manager?: EntityManager): Promise<InsertResult> {
+      return this.getRepo(manager).insert(data);
     }
 
   findProductsByTenantId(tenantId: string): Promise<TenantProduct[]> {
@@ -25,8 +28,8 @@ export class TenantProductRepository {
     });
   }
 
-async getProductByTenantId(tenantId: string): Promise<TenantProduct[]> {
-    return this.getRepo()
+async getProductByTenantId(tenantId: string, manager?: EntityManager): Promise<TenantProduct[]> {
+    return this.getRepo(manager)
       .createQueryBuilder("tp")
       .innerJoinAndSelect("tp.product","product","product.deletedAt IS NULL")
       .innerJoinAndSelect("tp.tenant","tenant","tenant.deletedAt IS NULL")
@@ -35,8 +38,8 @@ async getProductByTenantId(tenantId: string): Promise<TenantProduct[]> {
       .getMany();
   }
 
-  async deleteProductsByTenantId(tenantId: string): Promise<void> {
-    this.getRepo().delete({ tenantId: tenantId });
+  async deleteProductsByTenantId(tenantId: string, manager?: EntityManager): Promise<void> {
+    this.getRepo(manager).delete({ tenantId: tenantId });
   }
 
 }

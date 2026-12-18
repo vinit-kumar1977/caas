@@ -1,3 +1,4 @@
+import { EntityManager } from "typeorm";
 import { AppError } from "../../../common/errors/app.errors.js";
 import { handleServiceError } from "../../../common/errors/service-error-handler.errors.js";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
@@ -15,12 +16,12 @@ export class TenantProductService {
   ) { }
   async create(id:string, productIds: ICreateTenantProduct): Promise<any> {
     try {
-      return await AppDataSource.transaction(async () => {
+      return await AppDataSource.transaction(async (manager: EntityManager) => {
         /* validate tenant ID */
-        const tenant = await this.tenantRepo.findTenantById(id);
+        const tenant = await this.tenantRepo.findTenantById(id, manager);
         if (!tenant) throw new AppError("Tenant not found.", 404);
         /* validate product IDs */
-        const products = await this.productRepo.findProductByIds(productIds.productIds);
+        const products = await this.productRepo.findProductByIds(productIds.productIds, manager);
         if (!products.length) throw new AppError("One or more products not found.", 404);
         const tenantProducts = products.map(product =>
           this.repo.create({
@@ -28,9 +29,9 @@ export class TenantProductService {
             productId: product.id,
             tenantId: tenant.id,
             tenant,
-          }),
+          }, manager),
         );
-        return await this.repo.save(tenantProducts);
+        return await this.repo.save(tenantProducts, manager);
       });
     } catch (error) {
       throw handleServiceError(error);
@@ -47,15 +48,15 @@ export class TenantProductService {
 
   async update(id: string,productIds: IUpdateTenantProduct): Promise<any> {
     try {
-      return await AppDataSource.transaction(async () => {
+      return await AppDataSource.transaction(async (manager: EntityManager) => {
         /* validate tenant ID */
-        const tenant = await this.tenantRepo.findTenantById(id);
+        const tenant = await this.tenantRepo.findTenantById(id, manager);
         if (!tenant) throw new AppError("Tenant not found.", 409);
         /* validate product IDs */
-        const products = await this.productRepo.findProductByIds(productIds.productIds);
+        const products = await this.productRepo.findProductByIds(productIds.productIds, manager);
         if (!products.length) throw new AppError("One or more products not found.", 404);
         /* delete existing tenant products */
-        await this.repo.deleteProductsByTenantId(tenant.id);
+        await this.repo.deleteProductsByTenantId(tenant.id, manager);
 
         const tenantProducts = products.map(product =>
           this.repo.create({
@@ -63,9 +64,9 @@ export class TenantProductService {
             productId: product.id,
             tenantId: tenant.id,
             tenant,
-          }),
+          }, manager),
         );
-        return await this.repo.save(tenantProducts);
+        return await this.repo.save(tenantProducts, manager);
       });
     } catch (error) {
       throw handleServiceError(error);

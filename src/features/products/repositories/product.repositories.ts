@@ -1,4 +1,4 @@
-import { DeepPartial, In, IsNull, Not, Repository } from "typeorm";
+import { DeepPartial, EntityManager, In, IsNull, Not, Repository } from "typeorm";
 import { Product } from "../entities/product.entities.js";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
 import { FullQueryInterface } from "../../../common/schemas/query.schemas.js";
@@ -8,28 +8,31 @@ import { ProductStatus } from "../enums/product-status.enums.js";
 
 export class ProductRepository {
 
-  private getRepo(): Repository<Product> {
+  private getRepo(manager?: EntityManager): Repository<Product> {
+    if (manager) {
+      return manager.getRepository(Product);
+    }
     return AppDataSource.getRepository(Product);
   }
 
-  findProductByCode(code: string) {
-    return this.getRepo().findOneBy({ code, deletedAt: IsNull() });
+  findProductByCode(code: string, manager?: EntityManager) {
+    return this.getRepo(manager).findOneBy({ code, deletedAt: IsNull() });
   }
 
-  findProductByCodeExcludeId(code: string, id: string) {
-    return this.getRepo().findOneBy({ code, id: Not(id), deletedAt: IsNull() });
+  findProductByCodeExcludeId(code: string, id: string, manager?: EntityManager) {
+    return this.getRepo(manager).findOneBy({ code, id: Not(id), deletedAt: IsNull() });
   }
 
-  findProductBySubDomain(subDomain: string) {
-    return this.getRepo().findOneBy({ subDomain, deletedAt: IsNull() });
+  findProductBySubDomain(subDomain: string, manager?: EntityManager) {
+    return this.getRepo(manager).findOneBy({ subDomain, deletedAt: IsNull() });
   }
 
-  findProductById(id: string) {
-    return this.getRepo().findOneBy({ id, deletedAt: IsNull() });
+  findProductById(id: string, manager?: EntityManager) {
+    return this.getRepo(manager).findOneBy({ id, deletedAt: IsNull() });
   }
 
-  findProductByIds(ids: string[]) {
-    return this.getRepo().findBy({ id: In(ids), deletedAt: IsNull() ,status:ProductStatus.ACTIVE});
+  findProductByIds(ids: string[], manager?: EntityManager) {
+    return this.getRepo(manager).findBy({ id: In(ids), deletedAt: IsNull() ,status:ProductStatus.ACTIVE});
   }
 
   async findAllProducts(query: FullQueryInterface) {
@@ -74,16 +77,16 @@ export class ProductRepository {
     return this.getRepo().createQueryBuilder(alias);
   }
 
-  create(data: DeepPartial<Product>): Product {
-    return this.getRepo().create(data);
+  create(data: DeepPartial<Product>, manager?: EntityManager): Product {
+    return this.getRepo(manager).create(data);
   }
 
-  save(product: Product) {
-    return this.getRepo().save(product);
+  save(product: Product, manager?: EntityManager) {
+    return this.getRepo(manager).save(product);
   }
 
-  delete(id: string) {
-    return this.getRepo().softDelete(id);
+  delete(id: string, manager?: EntityManager) {
+    return this.getRepo(manager).softDelete(id);
   }
 }
 

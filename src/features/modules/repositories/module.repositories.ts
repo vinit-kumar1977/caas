@@ -1,4 +1,4 @@
-import { DeepPartial, IsNull, Not, Repository } from "typeorm";
+import { DeepPartial, EntityManager, IsNull, Not, Repository } from "typeorm";
 import { AppDataSource } from "../../../infrastructures/database/data-source.database.js";
 import { FullQueryInterface } from "../../../common/schemas/query.schemas.js";
 import { applySearchSortFilters, paginateQuery } from "../../../common/utils/query.utils.js";
@@ -9,31 +9,31 @@ import { FeatureCatalogStatus, ModuleStatus } from "../enums/module.enums.js";
 
 export class ModuleRepository {
 
-    private getRepo(): Repository<Module> {
-        return AppDataSource.getRepository(Module);
+    private getRepo(manager?: EntityManager): Repository<Module> {
+        return manager ? manager.getRepository(Module) : AppDataSource.getRepository(Module);
     }
-    private getModuleFeatureRepo(): Repository<ModuleFeature> {
-        return AppDataSource.getRepository(ModuleFeature);
-    }
-
-    async findModuleByRouteKey(routeKey: string) {
-        return await this.getRepo().findOneBy({ routeKey, deletedAt: IsNull() });
+    private getModuleFeatureRepo(manager?: EntityManager): Repository<ModuleFeature> {
+        return manager ? manager.getRepository(ModuleFeature) : AppDataSource.getRepository(ModuleFeature);
     }
 
-    async findModuleByRouteKeyExcludeId(routeKey: string, id: string) {
-        return await this.getRepo().findOneBy({ routeKey, id: Not(id), deletedAt: IsNull() });
+    async findModuleByRouteKey(routeKey: string, manager?: EntityManager) {
+        return await this.getRepo(manager).findOneBy({ routeKey, deletedAt: IsNull() });
     }
 
-    async findModuleByCode(code:string){
-        return await this.getRepo().findOneBy({code,deletedAt:IsNull(),status:ModuleStatus.ACTIVE});
+    async findModuleByRouteKeyExcludeId(routeKey: string, id: string, manager?: EntityManager) {
+        return await this.getRepo(manager).findOneBy({ routeKey, id: Not(id), deletedAt: IsNull() });
     }
 
-    async findModuleByCodeExcludeId(code:string,id:string){
-        return await this.getRepo().findOneBy({code,id:Not(id),deletedAt:IsNull(),status:ModuleStatus.ACTIVE});
+    async findModuleByCode(code:string, manager?: EntityManager){
+        return await this.getRepo(manager).findOneBy({code,deletedAt:IsNull(),status:ModuleStatus.ACTIVE});
     }
 
-    async findModuleById(id: string) {
-        return await this.getRepo().findOneBy({ id, deletedAt: IsNull() });
+    async findModuleByCodeExcludeId(code:string,id:string, manager?: EntityManager){
+        return await this.getRepo(manager).findOneBy({code,id:Not(id),deletedAt:IsNull(),status:ModuleStatus.ACTIVE});
+    }
+
+    async findModuleById(id: string, manager?: EntityManager) {
+        return await this.getRepo(manager).findOneBy({ id, deletedAt: IsNull() });
     }
 
     async findAllModules(query: FullQueryInterface) {
@@ -74,24 +74,24 @@ export class ModuleRepository {
         );
     }
 
-    async create(data: DeepPartial<Module>): Promise<Module> {
-        return await this.getRepo().create(data);
+    async create(data: DeepPartial<Module>, manager?: EntityManager): Promise<Module> {
+        return await this.getRepo(manager).create(data);
     }
 
-    async save(module: Module): Promise<Module> {
-        return await this.getRepo().save(module);
+    async save(module: Module, manager?: EntityManager): Promise<Module> {
+        return await this.getRepo(manager).save(module);
     }
 
-    async delete(id: string) {
-        return await this.getRepo().softDelete(id);
+    async delete(id: string, manager?: EntityManager): Promise<any> {
+        return await this.getRepo(manager).softDelete(id);
     }
 
-    async createModuleFeature(data: Partial<ModuleFeature>): Promise<ModuleFeature> {
-        return await this.getModuleFeatureRepo().create(data);
+    async createModuleFeature(data: Partial<ModuleFeature>, manager?: EntityManager): Promise<ModuleFeature> {
+        return await this.getModuleFeatureRepo(manager).create(data);
     }
 
-    async saveModuleFeatures(data: ModuleFeature[]): Promise<ModuleFeature[]> {
-        return await this.getModuleFeatureRepo().save(data);
+    async saveModuleFeatures(data: ModuleFeature[], manager?: EntityManager): Promise<ModuleFeature[]> {
+        return await this.getModuleFeatureRepo(manager).save(data);
     }
 
     async getModuleFeaturesByModuleId(moduleId: string): Promise<ModuleFeature[]> {
@@ -103,8 +103,8 @@ export class ModuleRepository {
             .getMany();
     }
 
-    async removeModuleFeaturesByModuleId(moduleId: string): Promise<void> {
-        await this.getModuleFeatureRepo().delete({ moduleId });
+    async removeModuleFeaturesByModuleId(moduleId: string, manager?: EntityManager): Promise<void> {
+        await this.getModuleFeatureRepo(manager).delete({ moduleId });
     }
 
 }
