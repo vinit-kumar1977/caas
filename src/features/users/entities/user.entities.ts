@@ -4,6 +4,8 @@ import {
     Column,
     Entity,
     Index,
+    JoinColumn,
+    ManyToOne,
     OneToMany,
     OneToOne,
     Relation,
@@ -19,12 +21,15 @@ import { UserTenant } from "./user-tenant.entities.js";
 import { UserEmail } from "./user-email.entities.js";
 import { PasswordCredential } from "./password-credential.entities.js";
 import { AuthIdentity } from "./auth-identity.entities.js";
+import { PlatformRole } from "../../platforms/entities/platform-role.entities.js";
 
 @Entity("users")
 
 @Index("UQ_USERS_EMAIL", ["email"], { unique: true, })
 @Index("IDX_USERS_STATUS", ["status"])
 @Index("IDX_USERS_LAST_LOGIN", ["lastLoginAt"])
+@Index("IDX_USERS_SUPER_USER", ["isSuperUser"])
+@Index("IDX_USERS_PLATFORM_ROLE", ["platformRoleId"])
 @Check(
     "CK_USERS_EMAIL",
     `CHAR_LENGTH("email"::text) BETWEEN 5 AND 254
@@ -83,7 +88,7 @@ export class User extends AuditEntity {
     @Column({
         type: "varchar",
         length: 20,
-        default: UserStatus.PENDING,
+        default: UserStatus.ACTIVE,
     })
     status: UserStatus;
 
@@ -92,6 +97,37 @@ export class User extends AuditEntity {
         default: false,
     })
     isAdmin: boolean;
+
+    @Column({
+        name: "is_platform_user",
+        type: "boolean",
+        default: false,
+    })
+    isPlatformUser: boolean;
+
+    @Column({
+        name: "is_super_user",
+        type: "boolean",
+        default: false,
+    })
+    isSuperUser: boolean;
+
+    @Column({
+        name: "platform_role_id",
+        type: "uuid",
+        nullable: true,
+    })
+    platformRoleId: string | null;
+
+    @ManyToOne(() => PlatformRole, {
+        nullable: true,
+        onDelete: "SET NULL",
+    })
+    @JoinColumn({
+        name: "platform_role_id",
+        referencedColumnName: "id",
+    })
+    platformRole: Relation<PlatformRole> | null;
 
     @Column({
         name: "last_login_at",

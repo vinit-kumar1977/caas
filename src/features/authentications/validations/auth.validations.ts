@@ -5,6 +5,8 @@ export interface IAuthentication {
     email: string;
     productCode: string;
     password: string;
+    location?: string;
+    deviceFingerprint?: string;
 }
 
 export const authenticationSchema: JSONSchemaType<IAuthentication> = {
@@ -30,6 +32,19 @@ export const authenticationSchema: JSONSchemaType<IAuthentication> = {
             type: "string",
             minLength: 8,
             maxLength: 128
+        },
+
+        location: {
+            type: "string",
+            nullable: true,
+            maxLength: 100
+        },
+
+        deviceFingerprint: {
+            type: "string",
+            nullable: true,
+            minLength: 1,
+            maxLength: 512
         }
     },
 

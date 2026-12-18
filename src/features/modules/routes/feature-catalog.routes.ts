@@ -3,10 +3,12 @@ import { validateRequest } from "../../../common/middlewares/validations/validat
 import { fullQuerySchema, IdSchema } from "../../../common/schemas/query.schemas.js";
 import { createFeatureCatalogSchema, updateFeatureCatalogSchema } from "../validations/feature-catalog.validations.js";
 import { createFeatureCatalogContainer } from "../containers/feature-catalog.containers.js";
+import { requireSuperUser } from "../../../common/middlewares/auth.middlewares.js";
 const routes = Router();
 
 const {controller} = createFeatureCatalogContainer();
 
+routes.use(requireSuperUser);
 routes.post("/", validateRequest({body:createFeatureCatalogSchema}), controller.createFeatureCatalog);
 routes.get("/",validateRequest({query:fullQuerySchema}),controller.getAllFeatureCatalogs);
 routes.get("/list",validateRequest({query:fullQuerySchema}),controller.getAllFeatureCatalogsList);

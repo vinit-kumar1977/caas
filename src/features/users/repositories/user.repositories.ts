@@ -7,6 +7,7 @@ import { User } from "../entities/user.entities.js";
 import { USER_QUERY_POLICY } from "../configs/user.configs.js";
 import { PasswordCredential } from "../entities/password-credential.entities.js";
 import { ARGON2_OPTIONS } from "../../../common/utils/password.utils.js";
+import { UserEmail } from "../entities/user-email.entities.js";
 
 // function joinTenantProductsForFilter(
 //   qb: SelectQueryBuilder<Tenant>,
@@ -27,6 +28,14 @@ export class UserRepository {
     return AppDataSource.getRepository(User);
   }
 
+  private getUserEmailRepo(manager?: EntityManager): Repository<UserEmail> {
+    if (manager) {
+      return manager.getRepository(UserEmail);
+    }
+    return AppDataSource.getRepository(UserEmail);
+  }
+
+
   private getPasswordCredentialRepo(manager?: EntityManager): Repository<PasswordCredential> {
     if (manager) {
       return manager.getRepository(PasswordCredential);
@@ -34,16 +43,20 @@ export class UserRepository {
     return AppDataSource.getRepository(PasswordCredential);
   }
 
-  findUserByEmail(email: string, manager?: EntityManager) {
-    return this.getRepo(manager).findOneBy({ email, deletedAt: IsNull() });
+  async findUserByEmail(email: string, manager?: EntityManager) {
+    return await this.getRepo(manager).findOneBy({ email, deletedAt: IsNull() });
   }
 
-  findUserByEmailExcludeId(email: string, id: string, manager?: EntityManager) {
-    return this.getRepo(manager).findOneBy({ email, id: Not(id), deletedAt: IsNull() });
+  async findUserByEmailExcludeId(email: string, id: string, manager?: EntityManager) {
+    return await this.getRepo(manager).findOneBy({ email, id: Not(id), deletedAt: IsNull() });
   }
 
-  savePasswordCredential(user: User, passwordHash: string, manager?: EntityManager) {
-    const passwordCredential = this.getPasswordCredentialRepo(manager).create({
+  async getUserPasswordByUserId(userId:string,manager:EntityManager){
+    return await this.getPasswordCredentialRepo(manager).findOne({where:{userId},select:{passwordHash:true}});
+  }
+
+  async savePasswordCredential(user: User, passwordHash: string, manager?: EntityManager) {
+    const passwordCredential = await this.getPasswordCredentialRepo(manager).create({
       user,
       userId: user.id,
       passwordHash,
@@ -52,8 +65,16 @@ export class UserRepository {
     return this.getPasswordCredentialRepo(manager).save(passwordCredential);
   }
 
-  findUserById(id: string, manager?: EntityManager) {
-    return this.getRepo(manager).findOneBy({ id, deletedAt: IsNull() });
+  async findUserById(id: string, manager?: EntityManager) {
+    return await this.getRepo(manager).findOneBy({ id, deletedAt: IsNull() });
+  }
+
+  async findPlatformUserById(id: string, manager?: EntityManager) {
+    return await this.getRepo(manager).findOneBy({
+      id,
+      isPlatformUser: true,
+      deletedAt: IsNull(),
+    });
   }
 
   async findAllUsers(query: FullQueryInterface) {
@@ -73,6 +94,17 @@ export class UserRepository {
       query,
       USER_QUERY_POLICY,
     );
+  }
+
+  async findAllPlatformUsers(query: FullQueryInterface) {
+    const qb = this.getRepo()
+      .createQueryBuilder("u")
+      .where("u.deletedAt IS NULL")
+      .andWhere("u.isPlatformUser = :isPlatformUser", {
+        isPlatformUser: true,
+      });
+    await applySearchSortFilters(qb, "u", query, USER_QUERY_POLICY);
+    return paginateQuery(qb, query, USER_QUERY_POLICY);
   }
 
   async findAllUsersList(query: FullQueryInterface) {
@@ -96,20 +128,25 @@ export class UserRepository {
     );
   }
 
-  createQueryBuilder(alias = "t", manager?: EntityManager) {
+  async createQueryBuilder(alias = "t", manager?: EntityManager) {
     return this.getRepo(manager).createQueryBuilder(alias);
   }
 
   create(data: DeepPartial<User>, manager?: EntityManager): User {
     return this.getRepo(manager).create(data);
   }
+  
 
-  save(user: User, manager?: EntityManager) {
-    return this.getRepo(manager).save(user);
+  async save(user: User, manager?: EntityManager) {
+    return await this.getRepo(manager).save(user);
   }
 
-  delete(id: string, manager?: EntityManager) {
-    return this.getRepo(manager).softDelete(id);
+  async delete(id: string, manager?: EntityManager) {
+    return await this.getRepo(manager).softDelete(id);
+  }
+
+  async saveUserEmail(user:User,email:string,manager?:EntityManager){
+    return await this.getUserEmailRepo(manager).save(this.getUserEmailRepo(manager).create({user,userId:user.id,email}));
   }
 }
 

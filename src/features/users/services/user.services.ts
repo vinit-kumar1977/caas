@@ -7,7 +7,10 @@ import { AppDataSource } from "../../../infrastructures/database/data-source.dat
 import { User } from "../entities/user.entities.js";
 import { UserStatus } from "../enums/user.enums.js";
 import { userRepository, UserRepository } from "../repositories/user.repositories.js";
-import { ICreateUser,IUpdateUser } from "../validations/user.validations.js";
+import {
+    ICreateUser,
+    IUpdateUser,
+} from "../validations/user.validations.js";
 import { hashPassword } from "../../../common/utils/password.utils.js";
 
 export class UserService {
@@ -29,6 +32,7 @@ export class UserService {
                 const savedUser = await this.repo.save(user, manager);
                 const hashedPassword = await hashPassword(userData.password);
                 await this.repo.savePasswordCredential(savedUser, hashedPassword, manager);
+                await this.repo.saveUserEmail(savedUser,userData.email,manager);
                 return savedUser;
             });
 
@@ -39,7 +43,7 @@ export class UserService {
 
     async getAllUsers(query: FullQueryInterface): Promise<any> {
         try {
-            return this.repo.findAllUsers(query);
+            return await this.repo.findAllUsers(query);
         } catch (error) {
             throw handleServiceError(error);
         }
@@ -47,7 +51,7 @@ export class UserService {
 
     async getAllUsersList(query: FullQueryInterface): Promise<any> {
         try {
-            return this.repo.findAllUsersList(query);
+            return await this.repo.findAllUsersList(query);
         } catch (error) {
             throw handleServiceError(error);
         }

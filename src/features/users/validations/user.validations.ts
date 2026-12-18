@@ -17,6 +17,7 @@ export interface IUpdateUser {
     profile?: string | null;
 }
 
+
 export const userSchemaProperties = {
 
     email: {

@@ -5,11 +5,13 @@ import { createProductSchema, updateProductSchema } from "../validations/product
 import { fullQuerySchema, IdSchema } from "../../../common/schemas/query.schemas.js";
 import { createProductModuleSchema, updateProductModuleSchema } from "../validations/product-module.validations.js";
 import { createProductModuleContainer } from "../containers/product-module.containers.js";
+import { requireSuperUser } from "../../../common/middlewares/auth.middlewares.js";
 const routes = Router();
 
 const {controller} = createProductContainer();
 const {productModuleController} = createProductModuleContainer();
 
+routes.use(requireSuperUser);
 routes.post("/", validateRequest({body:createProductSchema}), controller.createProduct);
 routes.get("/",validateRequest({query:fullQuerySchema}),controller.getAllProducts);
 routes.get("/list",validateRequest({query:fullQuerySchema}),controller.getAllProductsList);

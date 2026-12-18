@@ -3,7 +3,10 @@ import { asyncHandler } from "../../../common/errors/async-handler.errors.js";
 import { ApiResponse } from "../../../common/utils/api-response.utils.js";
 import { FullQueryInterface } from "../../../common/schemas/query.schemas.js";
 import { UserService } from "../services/user.services.js";
-import { ICreateUser, IUpdateUser } from "../validations/user.validations.js";
+import {
+    ICreateUser,
+    IUpdateUser,
+} from "../validations/user.validations.js";
 
 export class UserController {
 
