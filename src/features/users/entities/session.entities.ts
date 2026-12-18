@@ -31,7 +31,7 @@ export class UserSession extends TimestampEntity {
 
   @ManyToOne(() => User, { onDelete: "CASCADE" })
   @JoinColumn({ name: "user_id", referencedColumnName: "id" })
-  user: User;
+  user: Relation<User>;
 
   @Column({ name: "device_id", type: "uuid", nullable: true })
   deviceId: string | null;
